@@ -1,0 +1,26 @@
+from ledgerx_laundry import __version__ as app_version  # noqa: F401
+
+app_name = "ledgerx_laundry"
+app_title = "LedgerX Laundry"
+app_publisher = "LedgerX"
+app_description = "Laundry and carpet cleaning for LedgerX: orders, tagged pieces with stages, pricing by piece, kilo or square metre, prepaid packages, pickup and delivery"
+app_email = "hello@ledgerx.local"
+app_license = "mit"
+
+required_apps = ["erpnext"]
+
+add_to_apps_screen = [
+	{
+		"name": "ledgerx_laundry",
+		"logo": "/assets/ledgerx/images/apps/laundry.svg",
+		"title": "Laundry",
+		"route": "/desk/laundry",
+		"has_permission": "ledgerx_laundry.install.check_app_permission",
+	}
+]
+
+after_install = "ledgerx_laundry.install.after_install"
+after_migrate = "ledgerx_laundry.install.after_migrate"
+
+scheduler_events = {"daily": ["ledgerx_laundry.tasks.daily"]}
+app_include_icons = ["/assets/ledgerx_laundry/icons/module-icons.svg"]
