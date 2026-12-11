@@ -1,0 +1,76 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"ln_header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Laundry</b></span>\", \"col\": 12}}, {\"id\": \"ln_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Order\", \"col\": 3}}, {\"id\": \"ln_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Trip\", \"col\": 3}}, {\"id\": \"ln_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Customer Package\", \"col\": 3}}, {\"id\": \"ln_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pieces by Stage\", \"col\": 3}}, {\"id\": \"ln_sc_4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ready Not Collected\", \"col\": 3}}, {\"id\": \"ln_sc_5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Service\", \"col\": 3}}, {\"id\": \"ln_sc_6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Package\", \"col\": 3}}, {\"id\": \"ln_sc_7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Settings\", \"col\": 3}}]",
+ "creation": "2026-12-07 06:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 1,
+ "icon": "shirt",
+ "idx": 1,
+ "is_hidden": 0,
+ "label": "Laundry",
+ "links": [],
+ "modified": "2026-12-07 06:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Laundry",
+ "name": "Laundry",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 32.0,
+ "shortcuts": [
+  {
+   "label": "Laundry Order",
+   "link_to": "Laundry Order",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Laundry Trip",
+   "link_to": "Laundry Trip",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Laundry Customer Package",
+   "link_to": "Laundry Customer Package",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Pieces by Stage",
+   "link_to": "Pieces by Stage",
+   "type": "Report",
+   "report_ref_doctype": "Laundry Order"
+  },
+  {
+   "label": "Ready Not Collected",
+   "link_to": "Ready Not Collected",
+   "type": "Report",
+   "report_ref_doctype": "Laundry Order"
+  },
+  {
+   "label": "Laundry Service",
+   "link_to": "Laundry Service",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Laundry Package",
+   "link_to": "Laundry Package",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Laundry Settings",
+   "link_to": "Laundry Settings",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ]
+}

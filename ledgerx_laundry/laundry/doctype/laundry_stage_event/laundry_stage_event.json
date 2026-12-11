@@ -1,0 +1,70 @@
+{
+ "actions": [],
+ "creation": "2026-12-11 23:13:55.378329",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tag",
+  "from_stage",
+  "to_stage",
+  "moved_by",
+  "moved_on",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "tag",
+   "fieldtype": "Data",
+   "label": "Tag",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "from_stage",
+   "fieldtype": "Data",
+   "label": "From",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_stage",
+   "fieldtype": "Data",
+   "label": "To",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "moved_by",
+   "fieldtype": "Link",
+   "label": "Moved By",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "moved_on",
+   "fieldtype": "Datetime",
+   "label": "When",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Note",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-11 23:13:55.378329",
+ "modified_by": "Administrator",
+ "module": "Laundry",
+ "name": "Laundry Stage Event",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

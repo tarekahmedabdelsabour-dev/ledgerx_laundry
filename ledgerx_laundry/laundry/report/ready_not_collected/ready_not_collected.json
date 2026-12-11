@@ -1,0 +1,37 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "creation": "2026-12-11 12:00:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "modified": "2026-12-11 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Laundry",
+ "name": "Ready Not Collected",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Laundry Order",
+ "report_name": "Ready Not Collected",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "Laundry Admin"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Laundry Manager"
+  },
+  {
+   "role": "Laundry Cashier"
+  },
+  {
+   "role": "Laundry Operator"
+  }
+ ]
+}

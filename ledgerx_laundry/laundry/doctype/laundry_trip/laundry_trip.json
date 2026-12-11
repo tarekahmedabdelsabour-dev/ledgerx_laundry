@@ -1,0 +1,111 @@
+{
+ "actions": [],
+ "creation": "2026-12-11 23:13:55.378329",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trip_date",
+  "driver",
+  "vehicle",
+  "status",
+  "stops"
+ ],
+ "fields": [
+  {
+   "fieldname": "trip_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "driver",
+   "fieldtype": "Link",
+   "label": "Driver",
+   "options": "User",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Data",
+   "label": "Vehicle"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "default": "Planned",
+   "in_list_view": 1,
+   "options": "Planned\nIn Progress\nDone"
+  },
+  {
+   "fieldname": "stops",
+   "fieldtype": "Table",
+   "label": "Stops",
+   "options": "Laundry Trip Stop",
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-11 23:13:55.378329",
+ "modified_by": "Administrator",
+ "module": "Laundry",
+ "name": "Laundry Trip",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Laundry Driver",
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Cashier"
+  },
+  {
+   "read": 1,
+   "role": "Laundry Operator"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:LT-{YYYY}-{#####}",
+ "search_fields": "driver,trip_date",
+ "icon": "fa fa-truck",
+ "track_changes": 1,
+ "allow_import": 1,
+ "show_title_field_in_link": 0
+}

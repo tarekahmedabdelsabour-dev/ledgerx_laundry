@@ -1,0 +1,274 @@
+{
+ "actions": [],
+ "creation": "2026-12-11 23:13:55.378329",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "customer_name",
+  "company",
+  "column_break_1",
+  "status",
+  "source",
+  "received_on",
+  "promised_on",
+  "express",
+  "pieces_section",
+  "items",
+  "totals_section",
+  "subtotal",
+  "express_amount",
+  "discount",
+  "delivery_fee",
+  "total",
+  "column_break_2",
+  "customer_package",
+  "package_pieces_used",
+  "sales_invoice",
+  "ready_on",
+  "history_section",
+  "events",
+  "notes",
+  "cancelled"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only": 1,
+   "fetch_from": "customer.customer_name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "in_list_view": 1,
+   "default": "Draft",
+   "options": "Draft\nReceived\nIn Progress\nHas Problem\nReady\nDelivered\nCancelled",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "default": "Counter",
+   "options": "Counter\nPickup"
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Datetime",
+   "label": "Received On",
+   "default": "Now"
+  },
+  {
+   "fieldname": "promised_on",
+   "fieldtype": "Datetime",
+   "label": "Promised For",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "express",
+   "fieldtype": "Check",
+   "label": "Express"
+  },
+  {
+   "fieldname": "pieces_section",
+   "fieldtype": "Section Break",
+   "label": "Pieces"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Pieces",
+   "options": "Laundry Order Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "subtotal",
+   "fieldtype": "Currency",
+   "label": "Subtotal",
+   "read_only": 1
+  },
+  {
+   "fieldname": "express_amount",
+   "fieldtype": "Currency",
+   "label": "Express Surcharge",
+   "read_only": 1
+  },
+  {
+   "fieldname": "discount",
+   "fieldtype": "Currency",
+   "label": "Discount"
+  },
+  {
+   "fieldname": "delivery_fee",
+   "fieldtype": "Currency",
+   "label": "Delivery Fee"
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer_package",
+   "fieldtype": "Link",
+   "label": "Customer Package",
+   "options": "Laundry Customer Package",
+   "description": "Pieces ticked 'Paid From Package' are taken from it."
+  },
+  {
+   "fieldname": "package_pieces_used",
+   "fieldtype": "Int",
+   "label": "Package Pieces Taken",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ready_on",
+   "fieldtype": "Datetime",
+   "label": "Ready On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "history_section",
+   "fieldtype": "Section Break",
+   "label": "History",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "events",
+   "fieldtype": "Table",
+   "label": "Stage History",
+   "options": "Laundry Stage Event",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "cancelled",
+   "fieldtype": "Check",
+   "label": "Cancelled",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-11 23:13:55.378329",
+ "modified_by": "Administrator",
+ "module": "Laundry",
+ "name": "Laundry Order",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Cashier",
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Operator"
+  },
+  {
+   "read": 1,
+   "role": "Laundry Driver"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:LO-{YYYY}-{#####}",
+ "title_field": "customer_name",
+ "search_fields": "customer,customer_name,status",
+ "icon": "fa fa-shopping-basket",
+ "track_changes": 1,
+ "allow_import": 1,
+ "show_title_field_in_link": 1
+}
