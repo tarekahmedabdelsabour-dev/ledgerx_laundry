@@ -88,6 +88,7 @@ Order,الطلب
 Order {0} ({1}) has been ready for {2} days and is not collected,الطلب {0} ({1}) جاهز منذ {2} يوماً ولم يُستلم
 Order {0} ({1}) is past its promised time and is not ready,الطلب {0} ({1}) تجاوز موعده ولم يجهز
 Order {0} already has an invoice,الطلب {0} له فاتورة بالفعل
+Order {0} has no ready pieces to deliver,الطلب {0} ليس فيه قطع جاهزة للتسليم
 Order {0} is cancelled,الطلب {0} ملغي
 Package,الباقة
 Package Invoice Item,صنف فاتورة الباقة
@@ -102,6 +103,7 @@ Photo,صورة
 Pickup,استلام من العميل
 Piece {0} cannot move from {1} to {2},لا يمكن نقل القطعة {0} من {1} إلى {2}
 Piece {0} is already being processed and cannot be removed,القطعة {0} قيد المعالجة ولا يمكن حذفها
+Piece {0} is already in that stage,القطعة {0} في هذه المرحلة بالفعل
 Pieces,القطع
 Pieces Left,القطع المتبقية
 Pieces ticked 'Paid From Package' are taken from it.,القطع المعلَّمة «مدفوعة من الباقة» تُسحب منها.

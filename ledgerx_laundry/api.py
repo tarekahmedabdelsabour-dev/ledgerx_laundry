@@ -37,7 +37,10 @@ def scan_tag(tag, to_stage, note=None):
 		frappe.throw(_("No piece has the tag {0}").format(tag))
 	frappe.has_permission("Laundry Order", "read", order, throw=True)
 	frappe.db.get_value("Laundry Order", order, "name", for_update=True)
-	return move_pieces(order, [tag], to_stage, note=note)
+	res = move_pieces(order, [tag], to_stage, note=note)
+	if not res["moved"]:
+		frappe.throw(_("Piece {0} is already in that stage").format(tag))
+	return res
 
 
 def _settings_item(field, label):
@@ -74,7 +77,7 @@ def create_invoice(order):
 		frappe.throw(_("Nothing to invoice: every piece is paid from a package"))
 	inv = frappe.get_doc({"doctype": "Sales Invoice", "customer": doc.customer, "company": doc.company, "posting_date": frappe.utils.today(),
 	                      "discount_amount": flt(doc.discount), "items": lines, "remarks": doc.name})
-	inv.insert()
+	inv.insert(ignore_permissions=True)  # the role and the order permission were checked above
 	doc.db_set("sales_invoice", inv.name)
 	return {"invoice": inv.name}
 
@@ -92,7 +95,7 @@ def invoice_package(customer_package):
 		frappe.throw(_("Set the company in Laundry Settings first"))
 	inv = frappe.get_doc({"doctype": "Sales Invoice", "customer": p.customer, "company": company, "posting_date": frappe.utils.today(),
 	                      "items": [{"item_code": _settings_item("package_item", "Package Item"), "qty": 1, "rate": flt(p.price), "description": p.package}]})
-	inv.insert()
+	inv.insert(ignore_permissions=True)
 	p.db_set("sales_invoice", inv.name)
 	return {"invoice": inv.name}
 
@@ -109,7 +112,12 @@ def cancel_order(order):
 		frappe.throw(_("Delivered pieces cannot be cancelled"))
 	if doc.sales_invoice and frappe.db.get_value("Sales Invoice", doc.sales_invoice, "docstatus") == 1:
 		frappe.throw(_("Cancel the submitted invoice first"))
-	# the order's own save gives package pieces back
-	doc.cancelled = 1
+	if doc.sales_invoice and frappe.db.get_value("Sales Invoice", doc.sales_invoice, "docstatus") == 0:
+		draft = doc.sales_invoice
+		doc.db_set("sales_invoice", None)
+		doc.sales_invoice = None
+		frappe.delete_doc("Sales Invoice", draft, ignore_permissions=True)  # a cancelled order leaves no draft to bill
+	doc.flags.cancelling = True
+	doc.cancelled = 1  # the order's own save gives package pieces back
 	doc.save()
 	return {"order": order}

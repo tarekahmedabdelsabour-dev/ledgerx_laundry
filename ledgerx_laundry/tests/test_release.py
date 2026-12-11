@@ -99,3 +99,38 @@ def test_package_pieces_are_taken_under_a_row_lock_and_never_below_zero():
 
 def test_version_bumped():
 	assert 'version__ = "0.1.0"' in _src("__init__.py")
+
+
+def test_a_saved_row_keeps_its_own_price_and_flow():
+	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+	assert "o.category, o.pricing_method" in src and "float(o.rate or 0)" in src
+
+
+def test_system_fields_cannot_be_written_from_a_form_or_the_api():
+	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+	assert 'SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on")' in src
+	assert "r.tag = old.get(r.name)" in src and "flags.cancelling" in src
+	assert "flags.cancelling = True" in _src("api.py")
+
+
+def test_deleting_an_order_gives_its_package_pieces_back():
+	assert "def on_trash" in _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+
+
+def test_an_invoiced_order_keeps_the_amounts_on_its_invoice():
+	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+	assert 'for f in ("subtotal", "express_amount", "discount", "delivery_fee", "total")' in src
+
+
+def test_the_discount_permission_is_checked_before_totals_cap_it():
+	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+	assert src.index("self._discount_rule(before)") < src.index("self._totals(before)")
+
+
+def test_cancelling_removes_the_draft_invoice():
+	body = ast.unparse(_fn("cancel_order"))
+	assert "delete_doc('Sales Invoice'" in body
+
+
+def test_a_driver_sees_only_their_own_trips():
+	assert "ledgerx_laundry.permissions.trip_query" in _src("hooks.py")

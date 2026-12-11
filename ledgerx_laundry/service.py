@@ -20,8 +20,8 @@ def move_pieces(order, tags, to_stage, note=None, only_from=None):
 		r = rows.get(t)
 		if not r:
 			frappe.throw(_("Tag {0} is not in order {1}").format(t, order))
-		if only_from and r.stage != only_from:
-			continue
+		if (only_from and r.stage != only_from) or r.stage == to_stage:
+			continue  # a piece already there is left alone
 		if not can_move(r.category, r.stage, to_stage):
 			frappe.throw(_("Piece {0} cannot move from {1} to {2}").format(t, _(r.stage), _(to_stage)))
 		picked.append(r)
@@ -30,7 +30,6 @@ def move_pieces(order, tags, to_stage, note=None, only_from=None):
 		doc.append("events", {"tag": r.tag, "from_stage": r.stage, "to_stage": to_stage, "moved_by": frappe.session.user, "moved_on": now, "note": note})
 		r.stage = to_stage
 	doc.status = order_status([r.stage for r in doc.items], doc.cancelled)
-	doc.ready_on = now if doc.status == "Ready" and not doc.ready_on else (doc.ready_on if doc.status in ("Ready", "Delivered") else None)
 	doc.flags.stage_move = True  # the only way a stage may change
 	doc.save(ignore_permissions=True)
 	return {"order": order, "moved": len(picked), "status": doc.status}

@@ -7,6 +7,7 @@ FLOWS = {
 	"Carpet": ["Received", "Washing", "Drying", "Finishing", "Quality Check", "Ready", "Delivered"],
 }
 OPTIONAL = {"Sorting", "Drying", "Ironing", "Finishing", "Quality Check"}
+RESTART = {"Received", "Sorting", "Washing"}  # a piece that had a problem starts again from the front
 REWASH_FROM = {"Quality Check", "Ready"}
 STAGES = ["Received", "Sorting", "Washing", "Drying", "Ironing", "Finishing", "Quality Check", "Ready", "Delivered", "Problem"]
 ALL_STAGES = sorted({s for f in FLOWS.values() for s in f} | {"Problem"})
@@ -21,7 +22,7 @@ def can_move(category, frm, to):
 	if to == "Problem":
 		return frm in flow
 	if frm == "Problem":
-		return to in flow and to not in ("Received", "Delivered")
+		return to in flow and to in RESTART
 	if frm not in flow or to not in flow:
 		return False
 	i, j = flow.index(frm), flow.index(to)

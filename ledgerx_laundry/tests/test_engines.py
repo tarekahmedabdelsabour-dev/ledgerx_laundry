@@ -169,3 +169,26 @@ def test_trip_status_follows_its_stops():
 	assert trip_status(["Done", "Pending"]) == "In Progress"
 	assert trip_status(["Done", "Failed"]) == "Done"
 	assert trip_status(["Failed", "Failed"]) == "Done"
+
+
+from ledgerx_laundry.engine.orders import package_changes  # noqa: E402
+
+
+def test_package_changes_cover_every_switch():
+	assert package_changes(None, 0, "A", 3) == [("A", 3)]
+	assert package_changes("A", 3, "A", 3) == []
+	assert package_changes("A", 3, "A", 5) == [("A", 2)]
+	assert package_changes("A", 3, "A", 0) == [("A", -3)]
+	assert package_changes("A", 3, None, 0) == [("A", -3)]
+	assert package_changes("A", 3, "B", 3) == [("A", -3), ("B", 3)]
+	assert package_changes("A", 0, "B", 2) == [("B", 2)]
+
+
+def test_a_piece_in_problem_goes_back_to_the_start_of_washing_not_to_the_end():
+	from ledgerx_laundry.engine.stages import can_move
+
+	assert can_move("Clothes", "Problem", "Washing")
+	assert can_move("Clothes", "Problem", "Received")
+	assert not can_move("Clothes", "Problem", "Ready")
+	assert not can_move("Clothes", "Problem", "Quality Check")
+	assert not can_move("Clothes", "Problem", "Delivered")

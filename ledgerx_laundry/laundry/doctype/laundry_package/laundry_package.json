@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-11 23:13:55.378329",
+ "creation": "2026-12-11 23:18:18.784015",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -48,7 +48,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-11 23:13:55.378329",
+ "modified": "2026-12-11 23:18:18.784015",
  "modified_by": "Administrator",
  "module": "Laundry",
  "name": "Laundry Package",

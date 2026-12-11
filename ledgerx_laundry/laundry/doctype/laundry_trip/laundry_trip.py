@@ -17,6 +17,8 @@ class LaundryTrip(Document):
 				r.done_on = None
 			if not frappe.has_permission("Laundry Order", "read", r.order):
 				frappe.throw(_("Row {0}: you do not have access to order {1}").format(r.idx, r.order))
+			if r.status == "Pending" and frappe.db.get_value("Laundry Order", r.order, "cancelled"):
+				frappe.throw(_("Order {0} is cancelled").format(r.order))
 		self.status = trip_status([r.status for r in self.stops])
 		self._finished_deliveries = [r.order for r in self.stops if r.kind == "Delivery" and r.status == "Done" and was.get(r.name) != "Done"]
 
@@ -25,5 +27,9 @@ class LaundryTrip(Document):
 		from ledgerx_laundry.service import move_pieces
 
 		for order in getattr(self, "_finished_deliveries", []):
-			tags = [r.tag for r in frappe.get_doc("Laundry Order", order).items]
-			move_pieces(order, tags, "Delivered", note=_("Delivered on trip {0}").format(self.name), only_from="Ready")
+			doc = frappe.get_doc("Laundry Order", order)
+			if doc.status == "Delivered":
+				continue
+			res = move_pieces(order, [r.tag for r in doc.items], "Delivered", note=_("Delivered on trip {0}").format(self.name), only_from="Ready")
+			if not res["moved"]:
+				frappe.throw(_("Order {0} has no ready pieces to deliver").format(order))

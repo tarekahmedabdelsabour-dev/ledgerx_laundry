@@ -54,3 +54,15 @@ def trip_status(stop_statuses):
 	if all(s in ("Done", "Failed") for s in stop_statuses):
 		return "Done"
 	return "In Progress"
+
+
+def package_changes(old_pkg, old_used, new_pkg, new_used):
+	"""(package, pieces) moves when an order's package use changes: positive takes pieces, negative gives them back."""
+	out = []
+	if old_pkg and old_pkg != new_pkg and int(old_used or 0):
+		out.append((old_pkg, -int(old_used)))
+	if new_pkg:
+		d = package_delta(new_used, old_used if old_pkg == new_pkg else 0)
+		if d:
+			out.append((new_pkg, d))
+	return out

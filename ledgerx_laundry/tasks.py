@@ -22,8 +22,14 @@ def daily():
 
 
 def _target(order):
+	"""The order's creator if still enabled, else the first enabled Laundry Manager."""
 	owner = frappe.db.get_value("Laundry Order", order, "owner")
-	return owner if owner and frappe.db.get_value("User", owner, "enabled") else None
+	if owner and frappe.db.get_value("User", owner, "enabled"):
+		return owner
+	for u in frappe.get_all("Has Role", filters={"role": "Laundry Manager", "parenttype": "User"}, pluck="parent"):
+		if frappe.db.get_value("User", u, "enabled"):
+			return u
+	return None
 
 
 def _todo(order, kind, text):
@@ -31,7 +37,7 @@ def _todo(order, kind, text):
 	if not user:
 		return
 	marker = todo_key(kind, order)
-	if frappe.db.exists("ToDo", {"reference_type": "Laundry Order", "reference_name": order, "status": "Open", "description": ["like", f"%{marker}%"]}):
+	if frappe.db.exists("ToDo", {"reference_type": "Laundry Order", "reference_name": order, "description": ["like", f"%{marker}%"]}):  # once per order, even if the ToDo was closed
 		return
 	frappe.get_doc({"doctype": "ToDo", "allocated_to": user, "reference_type": "Laundry Order", "reference_name": order,
 	                "description": f"{text} {marker}", "date": today(), "status": "Open"}).insert(ignore_permissions=True)
