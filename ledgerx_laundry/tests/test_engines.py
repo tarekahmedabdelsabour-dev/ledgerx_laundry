@@ -192,3 +192,21 @@ def test_a_piece_in_problem_goes_back_to_the_start_of_washing_not_to_the_end():
 	assert not can_move("Clothes", "Problem", "Ready")
 	assert not can_move("Clothes", "Problem", "Quality Check")
 	assert not can_move("Clothes", "Problem", "Delivered")
+
+
+from ledgerx_laundry.utils.links import LINKABLE, customer_name_from_crm, raven_channel_name  # noqa: E402
+
+
+def test_crm_customer_name_prefers_the_organization_then_the_contact():
+	assert customer_name_from_crm({"organization": " Nile Hotel "}) == "Nile Hotel"
+	assert customer_name_from_crm({"lead_name": "Sara Ali"}) == "Sara Ali"
+	assert customer_name_from_crm({"first_name": "Sara", "last_name": "Ali"}) == "Sara Ali"
+	assert customer_name_from_crm({}) is None
+
+
+def test_chat_room_name_is_a_safe_slug():
+	assert raven_channel_name("LO-2026-00001") == "lo-2026-00001"
+
+
+def test_only_known_documents_can_be_linked_to_an_order():
+	assert "Sales Invoice" in LINKABLE and "Guest Folio" in LINKABLE and "Laundry Order" not in LINKABLE

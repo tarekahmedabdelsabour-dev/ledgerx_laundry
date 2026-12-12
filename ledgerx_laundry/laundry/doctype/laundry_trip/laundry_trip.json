@@ -1,12 +1,13 @@
 {
  "actions": [],
- "creation": "2026-12-12 06:20:16.662841",
+ "creation": "2026-12-12 11:53:11.182450",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "trip_date",
   "driver",
   "vehicle",
+  "employee",
   "status",
   "stops"
  ],
@@ -28,8 +29,17 @@
   },
   {
    "fieldname": "vehicle",
-   "fieldtype": "Data",
-   "label": "Vehicle"
+   "fieldtype": "Link",
+   "label": "Vehicle",
+   "options": "Vehicle"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Driver Employee",
+   "options": "Employee",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "status",
@@ -49,7 +59,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-12 06:20:16.662841",
+ "modified": "2026-12-12 11:53:11.182450",
  "modified_by": "Administrator",
  "module": "Laundry",
  "name": "Laundry Trip",

@@ -9,12 +9,14 @@ All pieces,كل القطع
 Amount,المبلغ
 Area (m2),المساحة (م٢)
 Billing,الفوترة
+CRM Deal,صفقة CRM
 Cancel Order,إلغاء الطلب
 Cancel the submitted invoice first,ألغِ الفاتورة المعتمدة أولاً
 Cancel this order?,إلغاء هذا الطلب؟
 Cancelled,ملغي
 Carpet,سجاد
 Category,الفئة
+Choose a CRM deal,اختر صفقة CRM
 Choose at least one piece,اختر قطعة واحدة على الأقل
 Choose the customer's package first,اختر باقة العميل أولاً
 Clothes,ملابس
@@ -25,6 +27,7 @@ Create Invoice,إنشاء فاتورة
 Customer,العميل
 Customer Name,اسم العميل
 Customer Package,باقة العميل
+Customer from CRM,عميل من CRM
 Daily Reminders,التذكيرات اليومية
 Date,التاريخ
 Days Waiting,أيام الانتظار
@@ -37,10 +40,13 @@ Delivery Invoice Item,صنف فاتورة التوصيل
 Delivery fee,رسوم التوصيل
 Description,الوصف
 Discount,الخصم
+Document,المستند
+Document Type,نوع المستند
 Done,تم
 Done On,تاريخ التنفيذ
 Draft,مسودة
 Driver,المندوب
+Driver Employee,موظف السائق
 Drying,تجفيف
 Empty or 0 = no expiry.,الفراغ أو 0 = بدون انتهاء.
 Empty or 0 = no reminder.,الفراغ أو 0 = بدون تذكير.
@@ -54,6 +60,7 @@ Express Surcharge %,نسبة الاستعجال %
 Express surcharge,رسوم الخدمة المستعجلة
 Failed,لم يتم
 Finishing,تشطيب
+Frappe CRM is not installed,Frappe CRM غير مثبّت
 From,من
 Has Problem,به مشكلة
 History,السجل
@@ -66,6 +73,7 @@ Laundry,المغسلة
 Laundry Customer Package,باقة عميل
 Laundry Order,طلب مغسلة
 Laundry Order Item,قطعة في الطلب
+Laundry Order Link,ربط طلب المغسلة
 Laundry Orders In Progress,طلبات المغسلة قيد التنفيذ
 Laundry Orders Ready,طلبات المغسلة الجاهزة
 Laundry Orders Received,طلبات المغسلة المستلمة
@@ -80,6 +88,9 @@ Laundry Stage Event,حركة مرحلة
 Laundry Trip,رحلة مغسلة
 Laundry Trip Stop,محطة رحلة
 Length (m),الطول (م)
+Linked Order,طلب المغسلة
+Linked Package,باقة المغسلة
+Linked Records,سجلات مرتبطة
 Move,نقل
 Move Pieces,نقل القطع
 Moved,تم النقل
@@ -92,6 +103,7 @@ Note,ملاحظة
 Notes,ملاحظات
 Nothing to invoice: every piece is paid from a package,لا شيء للفوترة: كل القطع مدفوعة من باقة
 Only a manager can give a discount,المدير فقط يمكنه منح خصم
+Open Chat Room,فتح غرفة الدردشة
 Order,الطلب
 Order {0} ({1}) has been ready for {2} days and is not collected,الطلب {0} ({1}) جاهز منذ {2} يوماً ولم يُستلم
 Order {0} ({1}) is past its promised time and is not ready,الطلب {0} ({1}) تجاوز موعده ولم يجهز
@@ -127,6 +139,7 @@ Promised On,الموعد المتفق عليه
 Quality Check,فحص الجودة
 Quantity,الكمية
 Rate,السعر
+Raven is not installed,Raven غير مثبّت
 Ready,جاهزة
 Ready On,وقت الجاهزية
 Received,تم الاستلام
@@ -138,12 +151,16 @@ Row {0}: only a manager can change a price,السطر {0}: المدير فقط �
 Row {0}: package pieces must be a whole number,السطر {0}: قطع الباقة يجب أن تكون عدداً صحيحاً
 Row {0}: service {1} is switched off,السطر {0}: الخدمة {1} متوقفة
 Row {0}: you do not have access to order {1},السطر {0}: ليست لديك صلاحية على الطلب {1}
+Row {0}: you do not have access to {1} {2},السطر {0}: ليست لديك صلاحية على {1} {2}
 Row {0}: {1},السطر {0}: {1}
+Row {0}: {1} cannot be linked to an order,السطر {0}: لا يمكن ربط {1} بطلب مغسلة
+Row {0}: {1} {2} is listed twice,السطر {0}: {1} {2} مكرر
 Sales Invoice,فاتورة مبيعات
 Save the order first,احفظ الطلب أولاً
 Save the package first,احفظ الباقة أولاً
 Scan a Tag,مسح علامة
 Seeded,تم التجهيز المبدئي
+Select a CRM Deal,اختر صفقة CRM
 Service,الخدمة
 Service Name,اسم الخدمة
 Set the company in Laundry Settings first,حدّد الشركة في إعدادات المغسلة أولاً
@@ -159,6 +176,7 @@ Stops,المحطات
 Subtotal,الإجمالي الفرعي
 Tag,الباركود
 Tag {0} is not in order {1},العلامة {0} ليست في الطلب {1}
+The CRM deal has no organization or contact name to create a customer from,صفقة CRM ليس فيها اسم جهة أو شخص لإنشاء عميل منه
 The ERPNext item used on the invoice for this service.,صنف ERPNext المستخدم في الفاتورة لهذه الخدمة.
 The package has only {0} pieces left,المتبقي في الباقة {0} قطعة فقط
 "The pieces of this row are taken from the customer's package, not billed.",قطع هذا الصف تُسحب من باقة العميل ولا تُفوتر.

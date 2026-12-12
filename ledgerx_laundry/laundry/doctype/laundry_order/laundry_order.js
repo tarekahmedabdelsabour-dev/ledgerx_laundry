@@ -1,6 +1,20 @@
 frappe.ui.form.on("Laundry Order", {
 	refresh(frm) {
-		if (frm.is_new()) return;
+		if (frm.is_new()) {
+			frm.add_custom_button(__("Customer from CRM"), () => {
+				const d = new frappe.ui.Dialog({
+					title: __("Customer from CRM"),
+					fields: [{ fieldname: "deal", fieldtype: "Link", options: "CRM Deal", label: __("CRM Deal"), reqd: 1 }],
+					primary_action_label: __("Select a CRM Deal"),
+					primary_action(v) {
+						frappe.call({ method: "ledgerx_laundry.api.customer_from_crm", type: "POST", args: { deal: v.deal }, freeze: true,
+							callback: (r) => { d.hide(); r.message && frm.set_value("customer", r.message.customer); } });
+					},
+				});
+				d.show();
+			});
+			return;
+		}
 		const call = (method, args, done) => {
 			if (frm.is_dirty()) {
 				frappe.msgprint(__("Save the order first"));
@@ -40,6 +54,11 @@ frappe.ui.form.on("Laundry Order", {
 			w.document.write(`<html dir="${frappe.utils.is_rtl() ? "rtl" : "ltr"}"><body>${rows}</body></html>`);
 			w.document.close();
 			w.print();
+		}, __("Actions"));
+
+		frm.add_custom_button(__("Open Chat Room"), () => {
+			frappe.call({ method: "ledgerx_laundry.api.open_order_chat", type: "POST", args: { order: frm.doc.name }, freeze: true,
+				callback: (r) => r.message && window.open("/raven" + (r.message.workspace ? "/" + encodeURIComponent(r.message.workspace) + "/" + encodeURIComponent(r.message.channel) : ""), "_blank") });
 		}, __("Actions"));
 
 		if (!frm.doc.sales_invoice) {

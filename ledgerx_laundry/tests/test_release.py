@@ -98,7 +98,7 @@ def test_package_pieces_are_taken_under_a_row_lock_and_never_below_zero():
 
 
 def test_version_bumped():
-	assert 'version__ = "0.1.2"' in _src("__init__.py")
+	assert 'version__ = "0.2.0"' in _src("__init__.py")
 
 
 def test_a_saved_row_keeps_its_own_price_and_flow():
@@ -163,3 +163,28 @@ def test_every_dashboard_block_has_its_card_or_chart_file_and_arabic_name():
 				assert doc["number_of_groups"] > 0, name
 		assert {r["number_card_name"] for r in ws["number_cards"]} == {b["data"]["number_card_name"] for b in blocks if b["type"] == "number_card"}
 		assert {r["chart_name"] for r in ws["charts"]} == {b["data"]["chart_name"] for b in blocks if b["type"] == "chart"}
+
+
+def test_linking_is_limited_to_known_documents_and_checks_access():
+	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+	assert "r.reference_doctype not in LINKABLE" in src and "has_permission(r.reference_doctype" in src and "self._links()" in src
+
+
+def test_crm_and_chat_endpoints_are_posts_with_permission_checks():
+	for name in ("customer_from_crm", "open_order_chat"):
+		node = _fn(name)
+		assert "POST" in ast.unparse(node.decorator_list[0]), name
+		assert "has_permission(" in ast.unparse(node), name
+
+
+def test_the_invoice_shows_its_order_and_package():
+	assert 'fieldname": "laundry_order"' in _src("install.py") and 'fieldname": "laundry_customer_package"' in _src("install.py")
+	assert "ensure_custom_fields" in _src("install.py").split("STEPS =")[1]
+	body = _src("api.py")
+	assert '_backlink("laundry_order"' in body and '_backlink("laundry_customer_package"' in body
+
+
+def test_a_driver_is_tied_to_the_hr_record_and_calendars_exist():
+	assert "_employee_of(self.driver)" in _src("laundry", "doctype", "laundry_trip", "laundry_trip.py")
+	for rel in (("laundry_order", "laundry_order_calendar.js"), ("laundry_trip", "laundry_trip_calendar.js")):
+		assert os.path.exists(os.path.join(PKG, "laundry", "doctype", *rel))

@@ -6,6 +6,7 @@ from frappe.utils import flt
 
 from ledgerx_laundry.engine.orders import invoice_lines
 from ledgerx_laundry.service import move_pieces
+from ledgerx_laundry.utils.links import customer_name_from_crm, raven_channel_name
 from ledgerx_laundry.utils.roles import COUNTER, MANAGERS, PLANT, has_any
 
 
@@ -43,6 +44,10 @@ def scan_tag(tag, to_stage, note=None):
 	return res
 
 
+def _backlink(field, value):
+	return {field: value} if frappe.get_meta("Sales Invoice").has_field(field) else {}
+
+
 def _settings_item(field, label):
 	item = frappe.db.get_single_value("Laundry Settings", field)
 	if not item:
@@ -76,7 +81,8 @@ def create_invoice(order):
 	if not lines:
 		frappe.throw(_("Nothing to invoice: every piece is paid from a package"))
 	inv = frappe.get_doc({"doctype": "Sales Invoice", "customer": doc.customer, "company": doc.company, "posting_date": frappe.utils.today(),
-	                      "discount_amount": flt(doc.discount), "items": lines, "remarks": doc.name})
+	                      "discount_amount": flt(doc.discount), "items": lines, "remarks": doc.name,
+	                      **_backlink("laundry_order", doc.name)})
 	inv.insert(ignore_permissions=True)  # the role and the order permission were checked above
 	doc.db_set("sales_invoice", inv.name)
 	return {"invoice": inv.name}
@@ -94,7 +100,8 @@ def invoice_package(customer_package):
 	if not company:
 		frappe.throw(_("Set the company in Laundry Settings first"))
 	inv = frappe.get_doc({"doctype": "Sales Invoice", "customer": p.customer, "company": company, "posting_date": frappe.utils.today(),
-	                      "items": [{"item_code": _settings_item("package_item", "Package Item"), "qty": 1, "rate": flt(p.price), "description": p.package}]})
+	                      "items": [{"item_code": _settings_item("package_item", "Package Item"), "qty": 1, "rate": flt(p.price), "description": p.package}],
+	                      **_backlink("laundry_customer_package", p.name)})
 	inv.insert(ignore_permissions=True)
 	p.db_set("sales_invoice", inv.name)
 	return {"invoice": inv.name}
@@ -121,3 +128,43 @@ def cancel_order(order):
 	doc.cancelled = 1  # the order's own save gives package pieces back
 	doc.save()
 	return {"order": order}
+
+
+@frappe.whitelist(methods=["POST"])
+def customer_from_crm(deal):
+	"""The customer for a CRM deal, created once if it does not exist yet. The order itself is still filled in by hand."""
+	_need(COUNTER)
+	if "crm" not in frappe.get_installed_apps() or not frappe.db.exists("DocType", "CRM Deal"):
+		frappe.throw(_("Frappe CRM is not installed"))
+	frappe.has_permission("CRM Deal", "read", deal, throw=True)
+	row = frappe.db.get_value("CRM Deal", deal, ["organization", "lead_name", "first_name", "last_name"], as_dict=True) or {}
+	name = customer_name_from_crm(row)
+	if not name:
+		frappe.throw(_("The CRM deal has no organization or contact name to create a customer from"))
+	customer = frappe.db.get_value("Customer", {"customer_name": name})
+	if customer:
+		return {"customer": customer, "created": 0}
+	frappe.has_permission("Customer", "create", throw=True)
+	return {"customer": frappe.get_doc({"doctype": "Customer", "customer_name": name, "customer_type": "Company"}).insert().name, "created": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def open_order_chat(order):
+	"""A private Raven room for the order (created once); only people who can open the order are added."""
+	if "raven" not in frappe.get_installed_apps():
+		frappe.throw(_("Raven is not installed"))
+	frappe.has_permission("Laundry Order", "read", order, throw=True)
+	doc = frappe.get_doc("Laundry Order", order)
+	channel = frappe.db.get_value("Raven Channel", {"linked_doctype": "Laundry Order", "linked_document": order})
+	if not channel:
+		workspace = frappe.db.get_value("Raven Workspace", {}, "name") if frappe.db.exists("DocType", "Raven Workspace") else None
+		ch = frappe.get_doc({"doctype": "Raven Channel", "channel_name": raven_channel_name(order), "type": "Private", "channel_description": doc.customer_name,
+		                     "linked_doctype": "Laundry Order", "linked_document": order, "workspace": workspace})
+		ch.insert(ignore_permissions=True)
+		channel = ch.name
+	for user in {doc.owner, frappe.session.user} - {None}:
+		if not frappe.db.get_value("User", user, "enabled") or not frappe.has_permission("Laundry Order", "read", order, user=user):
+			continue
+		if not frappe.db.exists("Raven Channel Member", {"channel_id": channel, "user_id": user}):
+			frappe.get_doc({"doctype": "Raven Channel Member", "channel_id": channel, "user_id": user}).insert(ignore_permissions=True)
+	return {"channel": channel, "workspace": frappe.db.get_value("Raven Channel", channel, "workspace")}

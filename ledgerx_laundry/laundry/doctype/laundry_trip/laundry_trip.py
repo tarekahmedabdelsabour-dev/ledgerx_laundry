@@ -19,6 +19,7 @@ class LaundryTrip(Document):
 				frappe.throw(_("Row {0}: you do not have access to order {1}").format(r.idx, r.order))
 			if r.status == "Pending" and frappe.db.get_value("Laundry Order", r.order, "cancelled"):
 				frappe.throw(_("Order {0} is cancelled").format(r.order))
+		self.employee = _employee_of(self.driver)
 		self.status = trip_status([r.status for r in self.stops])
 		self._finished_deliveries = [r.order for r in self.stops if r.kind == "Delivery" and r.status == "Done" and was.get(r.name) != "Done"]
 
@@ -33,3 +34,10 @@ class LaundryTrip(Document):
 			res = move_pieces(order, [r.tag for r in doc.items], "Delivered", note=_("Delivered on trip {0}").format(self.name), only_from="Ready")
 			if not res["moved"]:
 				frappe.throw(_("Order {0} has no ready pieces to deliver").format(order))
+
+
+def _employee_of(user):
+	"""The HR record of the driver, when HR is installed and the user has one."""
+	if not user or not frappe.db.exists("DocType", "Employee"):
+		return None
+	return frappe.db.get_value("Employee", {"user_id": user, "status": "Active"})

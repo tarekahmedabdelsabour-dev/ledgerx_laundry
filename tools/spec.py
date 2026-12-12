@@ -143,6 +143,8 @@ DOCTYPES.append(dict(
 		F("ready_on", "Datetime", "Ready On", read_only=1, no_copy=1),
 		S("History", name="history_section", collapsible=1),
 		F("events", "Table", "Stage History", options="Laundry Stage Event", read_only=1, no_copy=1),
+		S("Linked Records", name="links_section", collapsible=1),
+		F("links", "Table", "Linked Records", options="Laundry Order Link"),
 		F("notes", "Small Text", "Notes"),
 		F("cancelled", "Check", "Cancelled", read_only=1, no_copy=1, hidden=1),
 	],
@@ -163,11 +165,21 @@ DOCTYPES.append(dict(
 ))
 
 DOCTYPES.append(dict(
+	name="Laundry Order Link", istable=True,
+	fields=[
+		F("reference_doctype", "Link", "Document Type", options="DocType", reqd=1, in_list_view=1),
+		F("reference_name", "Dynamic Link", "Document", options="reference_doctype", reqd=1, in_list_view=1),
+		F("note", "Data", "Note", in_list_view=1),
+	],
+))
+
+DOCTYPES.append(dict(
 	name="Laundry Trip", autoname="format:LT-{YYYY}-{#####}", icon="fa fa-truck", search_fields="driver,trip_date", perms="trip",
 	fields=[
 		F("trip_date", "Date", "Date", reqd=1, default="Today", in_list_view=1),
 		F("driver", "Link", "Driver", options="User", in_list_view=1),
-		F("vehicle", "Data", "Vehicle"),
+		F("vehicle", "Link", "Vehicle", options="Vehicle"),
+		F("employee", "Link", "Driver Employee", options="Employee", read_only=1, no_copy=1),
 		F("status", "Select", "Status", read_only=1, default="Planned", in_list_view=1, options="Planned\nIn Progress\nDone"),
 		F("stops", "Table", "Stops", options="Laundry Trip Stop", reqd=1),
 	],
@@ -180,3 +192,5 @@ EXTRA_STRINGS += ['Order {0} has no ready pieces to deliver', 'Piece {0} is alre
 EXTRA_STRINGS += ['Laundry']
 
 EXTRA_STRINGS += ['Laundry Orders In Progress', 'Laundry Orders Ready', 'Laundry Orders Received', 'Laundry Orders With Problems', 'Laundry Orders by Status', 'Laundry Orders per Day', 'Laundry Sales per Week']
+
+EXTRA_STRINGS += ['CRM Deal', 'Choose a CRM deal', 'Customer from CRM', 'Driver Employee', 'Frappe CRM is not installed', 'Laundry Order Link', 'Linked Order', 'Linked Package', 'Linked Records', 'Open Chat Room', 'Raven is not installed', 'Row {0}: you do not have access to {1} {2}', 'Row {0}: {1} cannot be linked to an order', 'Row {0}: {1} {2} is listed twice', 'Select a CRM Deal', 'The CRM deal has no organization or contact name to create a customer from']

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-12 06:20:16.662841",
+ "creation": "2026-12-12 11:53:11.182450",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -28,6 +28,8 @@
   "ready_on",
   "history_section",
   "events",
+  "links_section",
+  "links",
   "notes",
   "cancelled"
  ],
@@ -187,6 +189,18 @@
    "no_copy": 1
   },
   {
+   "fieldname": "links_section",
+   "fieldtype": "Section Break",
+   "label": "Linked Records",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "links",
+   "fieldtype": "Table",
+   "label": "Linked Records",
+   "options": "Laundry Order Link"
+  },
+  {
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
@@ -201,7 +215,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-12 06:20:16.662841",
+ "modified": "2026-12-12 11:53:11.182450",
  "modified_by": "Administrator",
  "module": "Laundry",
  "name": "Laundry Order",

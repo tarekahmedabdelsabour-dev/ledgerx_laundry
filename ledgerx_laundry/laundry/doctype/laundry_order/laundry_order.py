@@ -6,6 +6,7 @@ from ledgerx_laundry.engine.orders import locked_changes, order_status, package_
 from ledgerx_laundry.engine.packages import package_state
 from ledgerx_laundry.engine.pricing import area, line_amount, order_totals
 from ledgerx_laundry.engine.stages import next_tag_number, tag_code
+from ledgerx_laundry.utils.links import LINKABLE
 from ledgerx_laundry.utils.roles import MANAGERS, has_any
 
 SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on")
@@ -20,6 +21,7 @@ class LaundryOrder(Document):
 		self._guard_stages(before)
 		self._rows(before)
 		self._tags()
+		self._links()
 		self._discount_rule(before)
 		self._totals(before)
 		self._lock_when_invoiced(before)
@@ -103,6 +105,19 @@ class LaundryOrder(Document):
 				r.tag = tag_code(self.name, n)
 				n += 1
 				self.append("events", {"tag": r.tag, "from_stage": "", "to_stage": "Received", "moved_by": frappe.session.user, "moved_on": frappe.utils.now_datetime()})
+
+	def _links(self):
+		"""Links to other documents: only known kinds, once each, and only ones the user may open."""
+		seen = set()
+		for r in self.links:
+			if r.reference_doctype not in LINKABLE or not frappe.db.exists("DocType", r.reference_doctype):
+				frappe.throw(_("Row {0}: {1} cannot be linked to an order").format(r.idx, r.reference_doctype))
+			key = (r.reference_doctype, r.reference_name)
+			if key in seen:
+				frappe.throw(_("Row {0}: {1} {2} is listed twice").format(r.idx, r.reference_doctype, r.reference_name))
+			seen.add(key)
+			if not frappe.has_permission(r.reference_doctype, "read", r.reference_name):
+				frappe.throw(_("Row {0}: you do not have access to {1} {2}").format(r.idx, r.reference_doctype, r.reference_name))
 
 	def _discount_rule(self, before):
 		"""Checked on what was typed, before any cap lowers it."""
