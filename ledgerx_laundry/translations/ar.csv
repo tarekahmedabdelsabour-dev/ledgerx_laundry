@@ -66,7 +66,14 @@ Laundry,المغسلة
 Laundry Customer Package,باقة عميل
 Laundry Order,طلب مغسلة
 Laundry Order Item,قطعة في الطلب
+Laundry Orders In Progress,طلبات المغسلة قيد التنفيذ
+Laundry Orders Ready,طلبات المغسلة الجاهزة
+Laundry Orders Received,طلبات المغسلة المستلمة
+Laundry Orders With Problems,طلبات المغسلة بها مشاكل
+Laundry Orders by Status,طلبات المغسلة حسب الحالة
+Laundry Orders per Day,طلبات المغسلة يومياً
 Laundry Package,باقة مغسلة
+Laundry Sales per Week,مبيعات المغسلة أسبوعياً
 Laundry Service,خدمة مغسلة
 Laundry Settings,إعدادات المغسلة
 Laundry Stage Event,حركة مرحلة

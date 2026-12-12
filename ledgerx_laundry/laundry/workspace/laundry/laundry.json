@@ -1,7 +1,20 @@
 {
- "charts": [],
- "content": "[{\"id\": \"ln_header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Laundry</b></span>\", \"col\": 12}}, {\"id\": \"ln_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Order\", \"col\": 3}}, {\"id\": \"ln_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Trip\", \"col\": 3}}, {\"id\": \"ln_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Customer Package\", \"col\": 3}}, {\"id\": \"ln_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pieces by Stage\", \"col\": 3}}, {\"id\": \"ln_sc_4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ready Not Collected\", \"col\": 3}}, {\"id\": \"ln_sc_5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Service\", \"col\": 3}}, {\"id\": \"ln_sc_6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Package\", \"col\": 3}}, {\"id\": \"ln_sc_7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Settings\", \"col\": 3}}]",
- "creation": "2026-12-12 05:00:00.000000",
+ "charts": [
+  {
+   "chart_name": "Laundry Orders by Status",
+   "label": "Laundry Orders by Status"
+  },
+  {
+   "chart_name": "Laundry Orders per Day",
+   "label": "Laundry Orders per Day"
+  },
+  {
+   "chart_name": "Laundry Sales per Week",
+   "label": "Laundry Sales per Week"
+  }
+ ],
+ "content": "[{\"id\": \"ln_header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Laundry</b></span>\", \"col\": 12}}, {\"id\": \"ln_nc_0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Laundry Orders Received\", \"col\": 3}}, {\"id\": \"ln_nc_1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Laundry Orders In Progress\", \"col\": 3}}, {\"id\": \"ln_nc_2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Laundry Orders Ready\", \"col\": 3}}, {\"id\": \"ln_nc_3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Laundry Orders With Problems\", \"col\": 3}}, {\"id\": \"ln_ch_0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Laundry Orders by Status\", \"col\": 6}}, {\"id\": \"ln_ch_1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Laundry Orders per Day\", \"col\": 6}}, {\"id\": \"ln_ch_2\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Laundry Sales per Week\", \"col\": 12}}, {\"id\": \"ln_sc_0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Order\", \"col\": 3}}, {\"id\": \"ln_sc_1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Trip\", \"col\": 3}}, {\"id\": \"ln_sc_2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Customer Package\", \"col\": 3}}, {\"id\": \"ln_sc_3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pieces by Stage\", \"col\": 3}}, {\"id\": \"ln_sc_4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Ready Not Collected\", \"col\": 3}}, {\"id\": \"ln_sc_5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Service\", \"col\": 3}}, {\"id\": \"ln_sc_6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Package\", \"col\": 3}}, {\"id\": \"ln_sc_7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Laundry Settings\", \"col\": 3}}]",
+ "creation": "2026-12-12 07:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -15,11 +28,28 @@
  "type": "Workspace",
  "standard": 1,
  "links": [],
- "modified": "2026-12-12 05:00:00.000000",
+ "modified": "2026-12-12 07:00:00.000000",
  "modified_by": "Administrator",
  "module": "Laundry",
  "name": "Laundry",
- "number_cards": [],
+ "number_cards": [
+  {
+   "number_card_name": "Laundry Orders Received",
+   "label": "Laundry Orders Received"
+  },
+  {
+   "number_card_name": "Laundry Orders In Progress",
+   "label": "Laundry Orders In Progress"
+  },
+  {
+   "number_card_name": "Laundry Orders Ready",
+   "label": "Laundry Orders Ready"
+  },
+  {
+   "number_card_name": "Laundry Orders With Problems",
+   "label": "Laundry Orders With Problems"
+  }
+ ],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,

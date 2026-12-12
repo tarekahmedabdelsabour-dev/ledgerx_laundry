@@ -40,3 +40,5 @@ AR.update({'A package cannot be changed after it is sold': 'لا يمكن تعد
 AR.update({'Order {0} has no ready pieces to deliver': 'الطلب {0} ليس فيه قطع جاهزة للتسليم', 'Piece {0} is already in that stage': 'القطعة {0} في هذه المرحلة بالفعل'})
 
 AR.update({'Laundry': 'المغسلة'})
+
+AR.update({'Laundry Orders Received': 'طلبات المغسلة المستلمة', 'Laundry Orders In Progress': 'طلبات المغسلة قيد التنفيذ', 'Laundry Orders Ready': 'طلبات المغسلة الجاهزة', 'Laundry Orders With Problems': 'طلبات المغسلة بها مشاكل', 'Laundry Orders by Status': 'طلبات المغسلة حسب الحالة', 'Laundry Orders per Day': 'طلبات المغسلة يومياً', 'Laundry Sales per Week': 'مبيعات المغسلة أسبوعياً'})

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-11 23:18:40.340499",
+ "creation": "2026-12-12 06:20:16.662841",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -62,7 +62,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-11 23:18:40.340499",
+ "modified": "2026-12-12 06:20:16.662841",
  "modified_by": "Administrator",
  "module": "Laundry",
  "name": "Laundry Service",

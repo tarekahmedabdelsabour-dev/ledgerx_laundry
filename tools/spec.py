@@ -178,3 +178,5 @@ EXTRA_STRINGS = list(globals().get('EXTRA_STRINGS', [])) + ['A package cannot be
 EXTRA_STRINGS += ['Order {0} has no ready pieces to deliver', 'Piece {0} is already in that stage']
 
 EXTRA_STRINGS += ['Laundry']
+
+EXTRA_STRINGS += ['Laundry Orders In Progress', 'Laundry Orders Ready', 'Laundry Orders Received', 'Laundry Orders With Problems', 'Laundry Orders by Status', 'Laundry Orders per Day', 'Laundry Sales per Week']

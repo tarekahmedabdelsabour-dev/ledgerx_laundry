@@ -2,10 +2,11 @@
 Run from the repo root: python3 tools/gen_desk.py"""
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(ROOT, "ledgerx_laundry")
-STAMP = "2026-12-12 05:00:00.000000"
+STAMP = "2026-12-12 07:00:00.000000"
 APP, MODULE, TITLE = "ledgerx_laundry", "Laundry", "Laundry"
 
 # (label, link_to, link_type, icon, report_ref_doctype)
@@ -19,6 +20,13 @@ ITEMS = [
 	("Laundry Package", "Laundry Package", "DocType", "package", None),
 	("Laundry Settings", "Laundry Settings", "DocType", "settings", None),
 ]
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dash  # noqa: E402
+
+CARDS = [('Laundry Orders Received', 'Laundry Order', [('status', '=', 'Received')]), ('Laundry Orders In Progress', 'Laundry Order', [('status', '=', 'In Progress')]), ('Laundry Orders Ready', 'Laundry Order', [('status', '=', 'Ready')]), ('Laundry Orders With Problems', 'Laundry Order', [('status', '=', 'Has Problem')])]
+CHARTS = [{'name': 'Laundry Orders by Status', 'doctype': 'Laundry Order', 'kind': 'group', 'by': 'status', 'type': 'Donut'}, {'name': 'Laundry Orders per Day', 'doctype': 'Laundry Order', 'kind': 'Count', 'date': 'received_on', 'timespan': 'Last Month', 'interval': 'Daily', 'type': 'Bar'}, {'name': 'Laundry Sales per Week', 'doctype': 'Laundry Order', 'kind': 'Sum', 'date': 'received_on', 'value': 'total', 'timespan': 'Last Quarter', 'interval': 'Weekly', 'type': 'Line', 'col': 12}]
 
 
 def dump(path, data):
@@ -41,13 +49,15 @@ def shortcuts():
 
 
 content = [{"id": "ln_header", "type": "header", "data": {"text": '<span class="h4"><b>Laundry</b></span>', "col": 12}}]
+dash_blocks, nc_rows, ch_rows = dash.build(os.path.join(PKG, "laundry"), MODULE, STAMP, "ln", CARDS, CHARTS)
+content.extend(dash_blocks)
 for i, (label, *_rest) in enumerate(ITEMS):
 	content.append({"id": f"ln_sc_{i}", "type": "shortcut", "data": {"shortcut_name": label, "col": 3}})
 
 dump(os.path.join(PKG, "laundry", "workspace", "laundry", "laundry.json"), {
-	"charts": [], "content": json.dumps(content), "creation": STAMP, "custom_blocks": [], "docstatus": 0, "doctype": "Workspace",
+	"charts": ch_rows, "content": json.dumps(content), "creation": STAMP, "custom_blocks": [], "docstatus": 0, "doctype": "Workspace",
 	"for_user": "", "hide_custom": 1, "icon": "shirt", "idx": 1, "is_hidden": 0, "label": TITLE, "title": TITLE, "type": "Workspace", "standard": 1, "links": [],
-	"modified": STAMP, "modified_by": "Administrator", "module": MODULE, "name": TITLE, "number_cards": [],
+	"modified": STAMP, "modified_by": "Administrator", "module": MODULE, "name": TITLE, "number_cards": nc_rows,
 	"owner": "Administrator", "parent_page": "", "public": 1, "quick_lists": [], "roles": [], "sequence_id": 32.0,
 	"shortcuts": shortcuts(),
 })

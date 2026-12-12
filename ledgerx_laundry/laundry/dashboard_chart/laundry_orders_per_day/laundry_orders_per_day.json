@@ -1,0 +1,23 @@
+{
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "docstatus": 0,
+ "creation": "2026-12-12 07:00:00.000000",
+ "modified": "2026-12-12 07:00:00.000000",
+ "doctype": "Dashboard Chart",
+ "chart_name": "Laundry Orders per Day",
+ "name": "Laundry Orders per Day",
+ "document_type": "Laundry Order",
+ "filters_json": "[]",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Laundry",
+ "type": "Bar",
+ "roles": [],
+ "chart_type": "Count",
+ "based_on": "received_on",
+ "timeseries": 1,
+ "timespan": "Last Month",
+ "time_interval": "Daily"
+}
