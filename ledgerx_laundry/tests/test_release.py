@@ -98,7 +98,7 @@ def test_package_pieces_are_taken_under_a_row_lock_and_never_below_zero():
 
 
 def test_version_bumped():
-	assert 'version__ = "0.1.0"' in _src("__init__.py")
+	assert 'version__ = "0.1.1"' in _src("__init__.py")
 
 
 def test_a_saved_row_keeps_its_own_price_and_flow():
@@ -134,3 +134,10 @@ def test_cancelling_removes_the_draft_invoice():
 
 def test_a_driver_sees_only_their_own_trips():
 	assert "ledgerx_laundry.permissions.trip_query" in _src("hooks.py")
+
+
+def test_every_workspace_has_the_fields_frappe_16_needs_to_show_its_home_page():
+	for path in glob.glob(os.path.join(PKG, "**", "workspace", "*", "*.json"), recursive=True):
+		d = json.load(open(path, encoding="utf-8"))
+		assert d.get("title") == d.get("label") == d.get("name"), path
+		assert d.get("type") == "Workspace" and d.get("standard") == 1, path
