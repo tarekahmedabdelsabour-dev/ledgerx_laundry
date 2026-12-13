@@ -45,3 +45,5 @@ AR.update({'Laundry Orders Received': 'طلبات المغسلة المستلم�
 
 AR.update({'Driver Employee': 'موظف السائق', 'Linked Records': 'سجلات مرتبطة', 'Laundry Order Link': 'ربط طلب المغسلة', 'Open Chat Room': 'فتح غرفة الدردشة', 'Frappe CRM is not installed': 'Frappe CRM غير مثبّت', 'Raven is not installed': 'Raven غير مثبّت', 'Choose a CRM deal': 'اختر صفقة CRM', 'The CRM deal has no organization or contact name to create a customer from': 'صفقة CRM ليس فيها اسم جهة أو شخص لإنشاء عميل منه', 'Row {0}: {1} cannot be linked to an order': 'السطر {0}: لا يمكن ربط {1} بطلب مغسلة', 'Row {0}: {1} {2} is listed twice': 'السطر {0}: {1} {2} مكرر', 'Row {0}: you do not have access to {1} {2}': 'السطر {0}: ليست لديك صلاحية على {1} {2}', 'Select a CRM Deal': 'اختر صفقة CRM', 'Customer from CRM': 'عميل من CRM', 'CRM Deal': 'صفقة CRM', 'Linked Order': 'طلب المغسلة', 'Linked Package': 'باقة المغسلة'})
 AR.update({"Document":"المستند","Document Type":"نوع المستند"})
+
+AR.update({'Pieces by Stage': 'القطع حسب المرحلة', 'Ready Not Collected': 'جاهز ولم يُستلم'})

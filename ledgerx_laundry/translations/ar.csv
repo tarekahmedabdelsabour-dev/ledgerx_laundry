@@ -126,6 +126,7 @@ Piece {0} is already being processed and cannot be removed,القطعة {0} قي
 Piece {0} is already in that stage,القطعة {0} في هذه المرحلة بالفعل
 Pieces,القطع
 Pieces Left,القطع المتبقية
+Pieces by Stage,القطع حسب المرحلة
 Pieces ticked 'Paid From Package' are taken from it.,القطع المعلَّمة «مدفوعة من الباقة» تُسحب منها.
 Planned,مخطط
 Price,السعر
@@ -141,6 +142,7 @@ Quantity,الكمية
 Rate,السعر
 Raven is not installed,Raven غير مثبّت
 Ready,جاهزة
+Ready Not Collected,جاهز ولم يُستلم
 Ready On,وقت الجاهزية
 Received,تم الاستلام
 Received On,تاريخ الاستلام

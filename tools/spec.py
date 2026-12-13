@@ -194,3 +194,5 @@ EXTRA_STRINGS += ['Laundry']
 EXTRA_STRINGS += ['Laundry Orders In Progress', 'Laundry Orders Ready', 'Laundry Orders Received', 'Laundry Orders With Problems', 'Laundry Orders by Status', 'Laundry Orders per Day', 'Laundry Sales per Week']
 
 EXTRA_STRINGS += ['CRM Deal', 'Choose a CRM deal', 'Customer from CRM', 'Driver Employee', 'Frappe CRM is not installed', 'Laundry Order Link', 'Linked Order', 'Linked Package', 'Linked Records', 'Open Chat Room', 'Raven is not installed', 'Row {0}: you do not have access to {1} {2}', 'Row {0}: {1} cannot be linked to an order', 'Row {0}: {1} {2} is listed twice', 'Select a CRM Deal', 'The CRM deal has no organization or contact name to create a customer from']
+
+EXTRA_STRINGS += ['Pieces by Stage', 'Ready Not Collected']

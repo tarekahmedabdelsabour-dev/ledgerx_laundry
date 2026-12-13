@@ -98,7 +98,7 @@ def test_package_pieces_are_taken_under_a_row_lock_and_never_below_zero():
 
 
 def test_version_bumped():
-	assert 'version__ = "0.2.0"' in _src("__init__.py")
+	assert 'version__ = "0.2.1"' in _src("__init__.py")
 
 
 def test_a_saved_row_keeps_its_own_price_and_flow():
@@ -188,3 +188,11 @@ def test_a_driver_is_tied_to_the_hr_record_and_calendars_exist():
 	assert "_employee_of(self.driver)" in _src("laundry", "doctype", "laundry_trip", "laundry_trip.py")
 	for rel in (("laundry_order", "laundry_order_calendar.js"), ("laundry_trip", "laundry_trip_calendar.js")):
 		assert os.path.exists(os.path.join(PKG, "laundry", "doctype", *rel))
+
+
+def test_every_sidebar_label_has_arabic():
+	ar = _arabic()
+	for path in glob.glob(os.path.join(PKG, "**", "sidebar", "*", "*.json"), recursive=True):
+		for item in json.load(open(path, encoding="utf-8")).get("items", []):
+			label = item.get("label")
+			assert label == "Home" or label in ar, label
