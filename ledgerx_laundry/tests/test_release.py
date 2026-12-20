@@ -98,7 +98,7 @@ def test_package_pieces_are_taken_under_a_row_lock_and_never_below_zero():
 
 
 def test_version_bumped():
-	assert 'version__ = "0.2.1"' in _src("__init__.py")
+	assert 'version__ = "0.3.0"' in _src("__init__.py")
 
 
 def test_a_saved_row_keeps_its_own_price_and_flow():
@@ -196,3 +196,13 @@ def test_every_sidebar_label_has_arabic():
 		for item in json.load(open(path, encoding="utf-8")).get("items", []):
 			label = item.get("label")
 			assert label == "Home" or label in ar, label
+
+
+def test_scan_handler_is_registered_read_only_and_translated():
+	assert 'ledgerx_scan_handlers = ["ledgerx_laundry.scan.handle"]' in _src("hooks.py")
+	src = _src("scan.py")
+	for bad in ("insert(", "save(", "set_value", "db.sql", "ignore_permissions", "submit("):
+		assert bad not in src, bad
+	rows = {r[0] for r in csv.reader(open(os.path.join(PKG, "translations", "ar.csv"), encoding="utf-8")) if r}
+	for s in re.findall(r'_\("([^"]+)"\)', src):
+		assert s in rows, s

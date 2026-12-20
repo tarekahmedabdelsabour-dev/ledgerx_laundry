@@ -121,6 +121,7 @@ Per Piece,بالقطعة
 Per Square Metre,بالمتر المربع
 Photo,صورة
 Pickup,استلام من العميل
+Piece,القطعة
 Piece {0} cannot move from {1} to {2},لا يمكن نقل القطعة {0} من {1} إلى {2}
 Piece {0} is already being processed and cannot be removed,القطعة {0} قيد المعالجة ولا يمكن حذفها
 Piece {0} is already in that stage,القطعة {0} في هذه المرحلة بالفعل

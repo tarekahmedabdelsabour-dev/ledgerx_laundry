@@ -27,3 +27,4 @@ app_include_icons = ["/assets/ledgerx_laundry/icons/module-icons.svg"]
 
 permission_query_conditions = {"Laundry Trip": "ledgerx_laundry.permissions.trip_query"}
 has_permission = {"Laundry Trip": "ledgerx_laundry.permissions.trip_has_permission"}
+ledgerx_scan_handlers = ["ledgerx_laundry.scan.handle"]

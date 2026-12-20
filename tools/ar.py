@@ -47,3 +47,5 @@ AR.update({'Driver Employee': 'موظف السائق', 'Linked Records': 'سجل
 AR.update({"Document":"المستند","Document Type":"نوع المستند"})
 
 AR.update({'Pieces by Stage': 'القطع حسب المرحلة', 'Ready Not Collected': 'جاهز ولم يُستلم'})
+
+AR.update({"Piece": "القطعة"})
