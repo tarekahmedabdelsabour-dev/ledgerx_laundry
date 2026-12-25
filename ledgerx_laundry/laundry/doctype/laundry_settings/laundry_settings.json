@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-20 07:07:47.130454",
+ "creation": "2026-12-25 22:33:53.757817",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -10,6 +10,11 @@
   "express_item",
   "delivery_item",
   "package_item",
+  "portal_section",
+  "portal_enabled",
+  "portal_auto_create_customer",
+  "portal_brand_name",
+  "portal_delivery_fee",
   "reminders_section",
   "reminders_enabled",
   "collect_alert_days",
@@ -56,6 +61,35 @@
    "description": "Needed to invoice the sale of a package."
   },
   {
+   "fieldname": "portal_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Portal"
+  },
+  {
+   "fieldname": "portal_enabled",
+   "fieldtype": "Check",
+   "label": "Customer Portal Enabled",
+   "default": "1"
+  },
+  {
+   "fieldname": "portal_auto_create_customer",
+   "fieldtype": "Check",
+   "label": "Create Customer for New Portal Users",
+   "default": "1"
+  },
+  {
+   "fieldname": "portal_brand_name",
+   "fieldtype": "Data",
+   "label": "Portal Brand Name",
+   "description": "Shown at the top of the customer portal. Empty = LedgerX Laundry."
+  },
+  {
+   "fieldname": "portal_delivery_fee",
+   "fieldtype": "Currency",
+   "label": "Home Pickup and Delivery Fee",
+   "description": "Added to website orders that ask for home pickup and delivery. Empty or 0 = no fee."
+  },
+  {
    "fieldname": "reminders_section",
    "fieldtype": "Section Break",
    "label": "Reminders"
@@ -82,7 +116,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 07:07:47.130454",
+ "modified": "2026-12-25 22:33:53.757817",
  "modified_by": "Administrator",
  "module": "Laundry",
  "name": "Laundry Settings",

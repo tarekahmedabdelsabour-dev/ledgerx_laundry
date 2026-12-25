@@ -24,7 +24,7 @@ def _fn(name, file="api.py"):
 
 def test_every_doctype_string_has_arabic():
 	ar, missing = _arabic(), set()
-	for path in glob.glob(os.path.join(PKG, "trade", "doctype", "*", "*.json")):
+	for path in glob.glob(os.path.join(PKG, "laundry", "doctype", "*", "*.json")):
 		doc = json.load(open(path, encoding="utf-8"))
 		strings = {doc["name"]}
 		for f in doc["fields"]:
@@ -98,7 +98,7 @@ def test_package_pieces_are_taken_under_a_row_lock_and_never_below_zero():
 
 
 def test_version_bumped():
-	assert 'version__ = "0.3.0"' in _src("__init__.py")
+	assert 'version__ = "0.4.0"' in _src("__init__.py")
 
 
 def test_a_saved_row_keeps_its_own_price_and_flow():
@@ -108,7 +108,8 @@ def test_a_saved_row_keeps_its_own_price_and_flow():
 
 def test_system_fields_cannot_be_written_from_a_form_or_the_api():
 	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
-	assert 'SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on")' in src
+	assert 'CODE_FIELDS = ("pickup_code", "delivery_code")' in src
+	assert 'SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on", "picked_up_on", "delivered_on", "channel", *CODE_FIELDS)' in src
 	assert "r.tag = old.get(r.name)" in src and "flags.cancelling" in src
 	assert "flags.cancelling = True" in _src("api.py")
 
@@ -206,3 +207,139 @@ def test_scan_handler_is_registered_read_only_and_translated():
 	rows = {r[0] for r in csv.reader(open(os.path.join(PKG, "translations", "ar.csv"), encoding="utf-8")) if r}
 	for s in re.findall(r'_\("([^"]+)"\)', src):
 		assert s in rows, s
+
+
+# ---- customer and staff portal
+PORTAL = "portal.py"
+CUSTOMER_ENDPOINTS = (
+	"portal_profile", "portal_services", "portal_quote", "portal_create_order",
+	"portal_orders", "portal_order", "portal_cancel_order",
+)
+STAFF_ENDPOINTS = ("staff_dashboard", "staff_trip", "staff_complete_stop", "staff_fail_stop")
+
+
+def _norm(node):
+	return ast.unparse(node).replace('"', "'")
+
+
+def test_portal_endpoints_are_all_post_only():
+	tree = ast.parse(_src(PORTAL))
+	exposed = [
+		n for n in tree.body if isinstance(n, ast.FunctionDef)
+		and any("whitelist" in _norm(d) for d in n.decorator_list)
+	]
+	assert {n.name for n in exposed} == set(CUSTOMER_ENDPOINTS) | set(STAFF_ENDPOINTS)
+	for node in exposed:
+		decorator = node.decorator_list[0]
+		methods = next((k.value for k in decorator.keywords if k.arg == "methods"), None)
+		assert isinstance(methods, ast.List) and [e.value for e in methods.elts] == ["POST"], node.name
+
+
+def test_customer_portal_keeps_ownership_prices_and_cancel_rules_on_the_server():
+	create = _fn("portal_create_order", PORTAL)
+	body = _norm(create)
+	assert "rules.quote(" in body and "flags.portal_order = True" in body
+	for forbidden in ("rate", "amount", "price", "discount", "express", "total", "subtotal", "delivery_fee"):
+		assert forbidden not in [a.arg for a in create.args.args], forbidden
+	for name in ("portal_order", "portal_cancel_order"):
+		assert "_own_order(" in _norm(_fn(name, PORTAL)), name
+	cancel = _norm(_fn("portal_cancel_order", PORTAL))
+	assert "rules.can_cancel(" in cancel and "flags.cancelling = True" in cancel and "for_update=True" in cancel
+	src = _src(PORTAL)
+	assert "rules.reveal(" in src and "get_password(" in src
+	for name in CUSTOMER_ENDPOINTS:
+		assert "_portal_ready()" in _norm(_fn(name, PORTAL)), name
+	for name in ("portal_profile", "portal_quote", "portal_create_order", "portal_orders", "portal_order", "portal_cancel_order"):
+		assert "_logged_in()" in _norm(_fn(name, PORTAL)), name
+
+
+def test_staff_portal_checks_the_driver_role_and_the_trip_and_never_sends_codes_back():
+	for name in STAFF_ENDPOINTS:
+		body = _norm(_fn(name, PORTAL))
+		assert "_staff()" in body, name
+		assert "POST" in _norm(_fn(name, PORTAL).decorator_list[0]), name
+	for name in ("staff_trip", "staff_complete_stop", "staff_fail_stop"):
+		assert "has_permission('Laundry Trip'" in _norm(_fn(name, PORTAL)), name
+	for name in ("_trip_payload", "_stop_payload", "staff_dashboard"):
+		body = _norm(_fn(name, PORTAL))
+		for leak in ("pickup_code", "delivery_code", "get_password"):
+			assert leak not in body, (name, leak)
+	complete = _norm(_fn("staff_complete_stop", PORTAL))
+	assert "handovers.code_matches(" in complete and "handovers.stop_blocker(" in complete
+	assert "for_update=True" in complete and "frappe.cache()" in complete
+	assert "'Manager Override'" in complete and "'Handover Code'" in complete
+	assert "flags.handover_verification" in complete
+	fail = _norm(_fn("staff_fail_stop", PORTAL))
+	assert "handovers.fail_blocker(" in fail and "for_update=True" in fail
+	staff = _norm(_fn("_staff", PORTAL))
+	assert "'Laundry Driver'" in staff and "MANAGERS" in staff
+
+
+def test_handover_codes_are_hidden_encrypted_and_every_finished_stop_leaves_a_handover_record():
+	order = json.load(open(os.path.join(PKG, "laundry", "doctype", "laundry_order", "laundry_order.json"), encoding="utf-8"))
+	fields = {f["fieldname"]: f for f in order["fields"]}
+	for name in ("pickup_code", "delivery_code"):
+		assert fields[name]["fieldtype"] == "Password" and fields[name].get("hidden") == 1, name
+	trip_stop = json.load(open(os.path.join(PKG, "laundry", "doctype", "laundry_trip_stop", "laundry_trip_stop.json"), encoding="utf-8"))
+	stop_fields = {f["fieldname"]: f for f in trip_stop["fields"]}
+	assert stop_fields["verified_by"]["options"] == "Handover Code\nManager Override\nBack Office"
+	assert stop_fields["recipient_name"]["fieldtype"] == "Data" and stop_fields["proof_photo"]["fieldtype"] == "Attach Image"
+	handover = json.load(open(os.path.join(PKG, "laundry", "doctype", "laundry_handover", "laundry_handover.json"), encoding="utf-8"))
+	assert handover["autoname"] == "format:LH-{YYYY}-{#####}" and handover.get("istable", 0) == 0
+	assert {
+		"order", "trip", "trip_stop", "customer", "customer_name", "kind", "result", "happened_at",
+		"handed_by", "received_by", "verified_by", "proof_photo", "note",
+	} <= {f["fieldname"] for f in handover["fields"]}
+	trip = _src("laundry", "doctype", "laundry_trip", "laundry_trip.py")
+	assert "_record_handovers" in trip and '"Laundry Handover"' in trip and "handover_verification" in trip
+	assert "A completed stop cannot be changed" in trip and "picked_up_on" in trip
+	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+	assert "new_code(secrets.randbelow)" in src and "is_dummy_password" not in src
+	assert "self.set(f, before.get(f) or" in src
+
+
+def test_portal_pages_are_standalone_arabic_login_only_and_use_the_csrf_comment():
+	for html_name, module_name, script in (
+		("laundry.html", "laundry.py", "customer.js"),
+		("laundry-staff.html", "laundry_staff.py", "staff.js"),
+	):
+		html = _src("www", html_name)
+		assert 'lang="ar"' in html and 'dir="rtl"' in html, html_name
+		assert "<!-- csrf_token -->" in html, html_name
+		assert html.index("window.frappe = window.frappe || {};") < html.index("<!-- csrf_token -->"), html_name
+		assert "window.frappe._messages = {{ portal_i18n | tojson }}" in html, html_name
+		assert "/assets/ledgerx_laundry/portal/portal.js" in html and f"/assets/ledgerx_laundry/portal/{script}" in html
+		assert "/assets/ledgerx_laundry/portal/portal.css" in html
+		module = _src("www", module_name)
+		assert "no_cache = 1" in module and "prepare_page" in module, module_name
+	page = _src("utils", "portal_page.py")
+	assert "frappe.local.flags.redirect_location = f\"/login?{urlencode({'redirect-to': frappe.request.path})}\"" in page
+	assert "raise frappe.Redirect" in page and "get_csrf_token()" in page and "context.no_cache = 1" in page
+	assert 'get_translations_from_apps("ar", apps=["ledgerx_laundry"])' in page
+	assert "frappe.session.user == \"Guest\"" in page
+	for asset in ("portal.css", "portal.js", "customer.js", "staff.js"):
+		assert os.path.exists(os.path.join(PKG, "public", "portal", asset)), asset
+
+
+def test_portal_scripts_only_post_with_the_csrf_header_and_never_inject_html():
+	src = _src("public", "portal", "portal.js")
+	assert '"X-Frappe-CSRF-Token"' in src and 'method: "POST"' in src
+	assert "/api/method/ledgerx_laundry.portal." in src and "/api/method/upload_file" in src
+	assert "innerHTML" not in src and "document.write" not in src
+	for js in ("customer.js", "staff.js"):
+		text = _src("public", "portal", js)
+		assert "innerHTML" not in text and "document.write" not in text and "eval(" not in text, js
+		assert "fetch(" not in text, js  # all calls go through the shared POST helper
+	staff = _src("public", "portal", "staff.js")
+	assert "code" in staff and "Manager Override" in staff and "override_reason" in staff
+	customer = _src("public", "portal", "customer.js")
+	assert "portal_create_order" in customer and "portal_quote" in customer and "portal_cancel_order" in customer
+
+
+def test_the_portal_fee_and_brand_come_from_laundry_settings():
+	settings = json.load(open(os.path.join(PKG, "laundry", "doctype", "laundry_settings", "laundry_settings.json"), encoding="utf-8"))
+	fields = {f["fieldname"]: f for f in settings["fields"]}
+	assert fields["portal_enabled"]["default"] == "1" and fields["portal_auto_create_customer"]["default"] == "1"
+	assert fields["portal_delivery_fee"]["fieldtype"] == "Currency" and fields["portal_brand_name"]["fieldtype"] == "Data"
+	assert "_brand(settings)" in _src(PORTAL) and "settings.portal_delivery_fee" in _src(PORTAL)
+	assert "advisory_lock" in _src(PORTAL) and 'user_type") != "Website User"' in _src(PORTAL)

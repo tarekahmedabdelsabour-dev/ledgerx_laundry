@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>بوابة الموظفين — مغسلة LedgerX</title>
+	<link rel="stylesheet" href="/assets/ledgerx_laundry/portal/portal.css">
+</head>
+<body class="lp-body lp-staff">
+	<div class="lp-shell">
+		<header class="lp-header">
+			<div>
+				<h1 id="brand" class="lp-brand">مغسلة LedgerX</h1>
+				<p class="lp-sub"><span>بوابة الموظفين</span> · <span id="staff-name"></span> <span id="staff-role" class="lp-badge"></span></p>
+			</div>
+			<button type="button" id="logout-btn" class="lp-btn lp-btn-quiet">تسجيل الخروج</button>
+		</header>
+
+		<div id="flash" class="lp-alert" role="status" aria-live="polite" hidden></div>
+
+		<main>
+			<section id="view-list" class="lp-panel">
+				<div class="lp-section-head">
+					<div>
+						<h2 class="lp-section-title">الرحلات</h2>
+						<p class="lp-hint">رحلات الاستلام والتسليم المسندة إليك.</p>
+					</div>
+					<button type="button" id="refresh-trips" class="lp-btn lp-btn-quiet">تحديث</button>
+				</div>
+				<label class="lp-check">
+					<input type="checkbox" id="show-all">
+					<span>اعرض الرحلات المنتهية</span>
+				</label>
+				<div id="trips" class="lp-list"></div>
+			</section>
+
+			<section id="view-trip" class="lp-panel" hidden></section>
+		</main>
+	</div>
+
+	<script>window.frappe = window.frappe || {};</script>
+	<!-- csrf_token -->
+	<script>window.frappe._messages = {{ portal_i18n | tojson }};</script>
+	<script src="/assets/ledgerx_laundry/portal/portal.js"></script>
+	<script src="/assets/ledgerx_laundry/portal/staff.js"></script>
+</body>
+</html>

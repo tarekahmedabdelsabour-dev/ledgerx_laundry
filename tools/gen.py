@@ -79,6 +79,9 @@ PERMS = {
 	# trips: the driver updates the stops of the trip
 	"trip": [("Laundry Admin", "cr_w_d_exp_rep_prt"), ("System Manager", "cr_w_d_exp_rep_prt"), ("Laundry Manager", "r_w_cr_rep_prt"),
 		("Laundry Driver", "r_w"), ("Laundry Cashier", "r_rep_prt"), ("Laundry Operator", "r")],
+	# handover evidence is written by the server only; people read it, nobody types it
+	"handover": [("Laundry Admin", "r_exp_rep_prt"), ("System Manager", "r_exp_rep_prt"), ("Laundry Manager", "r_exp_rep_prt"),
+		("Laundry Cashier", "r_rep_prt"), ("Laundry Operator", "r"), ("Laundry Driver", "r")],
 	"settings": [("Laundry Admin", "r_w"), ("System Manager", "r_w")] + [(r, "r") for r in ALL_ROLES],
 	"child": [],
 }
@@ -165,8 +168,9 @@ def write_stub(path, text):
 def strings_of(doc):
 	out = {doc["name"]}
 	for f in doc["fields"]:
-		if f.get("label"):
-			out.add(f["label"])
+		for key in ("label", "description"):
+			if f.get(key):
+				out.add(f[key])
 		if f["fieldtype"] == "Select" and f.get("options"):
 			out.update(o for o in f["options"].split("\n") if o)
 	return out

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>بوابة العملاء — مغسلة LedgerX</title>
+	<link rel="stylesheet" href="/assets/ledgerx_laundry/portal/portal.css">
+</head>
+<body class="lp-body lp-customer">
+	<div class="lp-shell">
+		<header class="lp-header">
+			<div>
+				<h1 id="brand" class="lp-brand">مغسلة LedgerX</h1>
+				<p id="greeting" class="lp-sub"></p>
+			</div>
+			<button type="button" id="logout-btn" class="lp-btn lp-btn-quiet">تسجيل الخروج</button>
+		</header>
+
+		<nav class="lp-tabs" role="tablist" aria-label="أقسام البوابة">
+			<button type="button" class="lp-tab lp-tab-active" data-tab="order" role="tab" aria-selected="true">طلب جديد</button>
+			<button type="button" class="lp-tab" data-tab="orders" role="tab" aria-selected="false">طلباتي</button>
+		</nav>
+
+		<div id="flash" class="lp-alert" role="status" aria-live="polite" hidden></div>
+
+		<main>
+			<section id="tab-order" class="lp-panel" role="tabpanel">
+				<div id="placed" class="lp-card lp-placed" hidden></div>
+
+				<form id="order-form" class="lp-form" novalidate>
+					<h2 class="lp-section-title">طلب مغسلة جديد</h2>
+
+					<fieldset class="lp-fieldset">
+						<legend class="lp-legend">إزاي تحب تسلّم القطع؟</legend>
+						<div class="lp-choice-row">
+							<label class="lp-choice">
+								<input type="radio" name="fulfillment" value="Branch Drop-off" checked>
+								<span>
+									<strong>تسليم في الفرع</strong>
+									<small>تسلّم القطع في الفرع وتستلمها منه</small>
+								</span>
+							</label>
+							<label class="lp-choice">
+								<input type="radio" name="fulfillment" value="Home Pickup & Delivery">
+								<span>
+									<strong>استلام وتسليم من المنزل</strong>
+									<small>السائق يستلم القطع من عندك ويسلّمها لك</small>
+								</span>
+							</label>
+						</div>
+						<p id="delivery-fee-note" class="lp-hint" hidden></p>
+					</fieldset>
+
+					<div class="lp-section-head">
+						<h3 class="lp-subtitle">القطع</h3>
+						<button type="button" id="add-line" class="lp-btn lp-btn-quiet">+ أضف قطعة</button>
+					</div>
+					<p class="lp-hint">لكل قطعة اختار الخدمة واكتب الكمية أو الوزن أو المقاس حسب طريقة التسعير.</p>
+					<div id="lines" class="lp-lines"></div>
+
+					<div id="home-fields" class="lp-grid" hidden>
+						<label class="lp-field">
+							<span class="lp-label">عنوان الاستلام</span>
+							<textarea id="pickup-address" class="lp-input" rows="2" maxlength="500" placeholder="العنوان بالتفصيل وعلامة مميزة"></textarea>
+						</label>
+						<label class="lp-field">
+							<span class="lp-label">عنوان التسليم</span>
+							<textarea id="delivery-address" class="lp-input" rows="2" maxlength="500" placeholder="نفس عنوان الاستلام أو عنوان تاني"></textarea>
+						</label>
+					</div>
+
+					<label class="lp-field">
+						<span class="lp-label">رقم التواصل</span>
+						<input id="contact-phone" class="lp-input" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" required placeholder="01xxxxxxxxx">
+					</label>
+
+					<label class="lp-field">
+						<span class="lp-label">ملاحظات</span>
+						<textarea id="order-note" class="lp-input lp-textarea" rows="2" maxlength="500" placeholder="أي تفاصيل تحب نقولها للمغسلة (اختياري)"></textarea>
+					</label>
+
+					<div class="lp-actions lp-actions-sticky">
+						<button type="button" id="calc-quote" class="lp-btn lp-btn-secondary">احسب السعر</button>
+						<button type="submit" id="submit-order" class="lp-btn lp-btn-primary">تأكيد الطلب</button>
+					</div>
+				</form>
+
+				<div id="quote-box" class="lp-summary-card" hidden></div>
+			</section>
+
+			<section id="tab-orders" class="lp-panel" role="tabpanel" hidden>
+				<div id="orders-list-wrap">
+					<div class="lp-section-head">
+						<h2 class="lp-section-title">طلباتي</h2>
+						<button type="button" id="refresh-orders" class="lp-btn lp-btn-quiet">تحديث</button>
+					</div>
+					<div id="orders-list" class="lp-list"></div>
+				</div>
+				<div id="order-detail" class="lp-detail" hidden></div>
+			</section>
+		</main>
+	</div>
+
+	<script>window.frappe = window.frappe || {};</script>
+	<!-- csrf_token -->
+	<script>window.frappe._messages = {{ portal_i18n | tojson }};</script>
+	<script src="/assets/ledgerx_laundry/portal/portal.js"></script>
+	<script src="/assets/ledgerx_laundry/portal/customer.js"></script>
+</body>
+</html>

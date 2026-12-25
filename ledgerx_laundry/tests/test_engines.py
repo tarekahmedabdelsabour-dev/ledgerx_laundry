@@ -210,3 +210,160 @@ def test_chat_room_name_is_a_safe_slug():
 
 def test_only_known_documents_can_be_linked_to_an_order():
 	assert "Sales Invoice" in LINKABLE and "Guest Folio" in LINKABLE and "Laundry Order" not in LINKABLE
+
+
+# ---- customer portal and handover codes
+from ledgerx_laundry.engine import handovers, portal  # noqa: E402
+
+
+def test_handover_codes_are_four_random_digits():
+	assert handovers.new_code(lambda n: 0) == "1000"
+	assert handovers.new_code(lambda n: 8999) == "9999"
+	for n in (1, 500, 8998):
+		code = handovers.new_code(lambda bound, value=n: value)
+		assert len(code) == 4 and code.isdigit() and int(code) == 1000 + n
+	with pytest.raises(ValueError):
+		handovers.new_code(lambda n: 9000)
+	with pytest.raises(ValueError):
+		handovers.new_code(lambda n: -1)
+
+
+def test_handover_code_matches_digits_including_arabic_keyboards():
+	assert handovers.normalize_code("١٢٣٤") == "1234"
+	assert handovers.normalize_code(" 12-34 ") == "1234"
+	assert handovers.code_matches("١٢٣٤", "1234")
+	assert handovers.code_matches("12 34", "1234")
+	assert not handovers.code_matches("1235", "1234")
+	assert not handovers.code_matches("1234", "123")  # a stored code must be complete
+	assert not handovers.code_matches("", "1234")
+
+
+def test_a_stop_can_be_completed_only_in_the_right_order_state():
+	assert handovers.stop_blocker("Pickup", "Pending", "Received") is None
+	assert handovers.stop_blocker("Pickup", "Pending", "In Progress") is None
+	assert handovers.stop_blocker("Pickup", "Pending", "Ready") is None
+	assert handovers.stop_blocker("Pickup", "Pending", "Received", cancelled=True) == "cancelled"
+	assert handovers.stop_blocker("Pickup", "Pending", "Received", picked_up=True) == "already_picked"
+	assert handovers.stop_blocker("Pickup", "Done", "Received") == "already_closed"
+	assert handovers.stop_blocker("Pickup", "Failed", "Received") == "already_closed"
+	assert handovers.stop_blocker("Pickup", "Pending", "Delivered") == "closed"
+	assert handovers.stop_blocker("Delivery", "Pending", "Ready") is None
+	assert handovers.stop_blocker("Delivery", "Pending", "Ready", cancelled=True) == "cancelled"
+	assert handovers.stop_blocker("Delivery", "Pending", "Received") == "not_ready"
+	assert handovers.stop_blocker("Delivery", "Pending", "Delivered") == "already_delivered"
+	assert handovers.stop_blocker("Delivery", "Failed", "Ready") == "already_closed"
+	assert handovers.stop_blocker("Tea", "Pending", "Ready") == "unknown_kind"
+
+
+def test_failing_a_stop_needs_it_open_and_lets_staff_clear_a_cancelled_order():
+	assert handovers.fail_blocker("Delivery", "Pending") is None
+	assert handovers.fail_blocker("Pickup", "Pending") is None
+	assert handovers.fail_blocker("Pickup", "Pending", picked_up=True) == "already_picked"
+	assert handovers.fail_blocker("Pickup", "Done") == "already_closed"
+	assert handovers.fail_blocker("Delivery", "Failed") == "already_closed"
+
+
+def test_wrong_codes_lock_the_handover_after_five_tries():
+	state = {}
+	now = 1000.0
+	for _ in range(handovers.MAX_ATTEMPTS - 1):
+		state = handovers.record_failure(state, now)
+		assert handovers.throttled_for(state, now) == 0
+	state = handovers.record_failure(state, now)
+	assert handovers.throttled_for(state, now) > 0
+	assert handovers.throttled_for(state, now + handovers.LOCK_SECONDS - 1) > 0
+	assert handovers.throttled_for(state, now + handovers.LOCK_SECONDS + 1) == 0
+	# another wrong code while locked keeps the lock
+	locked = handovers.record_failure(state, now + 5)
+	assert locked == state and handovers.throttled_for(state, now + 10) > 0
+	# after the lock expires the count starts again
+	assert handovers.record_failure(state, now + handovers.LOCK_SECONDS + 1) == {"fails": 1, "until": 0}
+	assert handovers.throttled_for({}, now) == 0
+	assert handovers.throttled_for({"until": "junk", "fails": "junk"}, now) == 0
+
+
+SERVICES = {
+	"shirt": {"category": "Clothes", "pricing_method": "Per Piece", "rate": 25.0},
+	"wash": {"category": "Clothes", "pricing_method": "Per Kilo", "rate": 15.5},
+	"carpet": {"category": "Carpet", "pricing_method": "Per Square Metre", "rate": 40.0},
+}
+
+
+def test_a_portal_quote_prices_every_line_from_the_service_master_only():
+	q = portal.quote(
+		[
+			{"service": "shirt", "qty": 3, "rate": 0.01},  # a typed price is ignored
+			{"service": "wash", "qty": 1, "kilos": 2.5},
+			{"service": "carpet", "qty": 2, "length": 3, "width": 2.5, "description": "<b>Living room</b>"},
+		],
+		SERVICES, "Branch Drop-off", 20,
+	)
+	assert [r["amount"] for r in q["rows"]] == [75.0, 38.75, 600.0]
+	assert [r["rate"] for r in q["rows"]] == [25.0, 15.5, 40.0]
+	assert q["rows"][2]["area"] == 7.5
+	assert q["rows"][2]["description"] == "Living room"
+	assert q["subtotal"] == 713.75 and q["delivery_fee"] == 0.0 and q["total"] == 713.75
+	assert q["fulfillment"] == "Branch Drop-off"
+
+
+def test_delivery_fee_is_charged_only_for_home_pickup_and_delivery():
+	lines = [{"service": "shirt", "qty": 2}]
+	home = portal.quote(lines, SERVICES, portal.HOME, 20)
+	assert home["subtotal"] == 50.0 and home["delivery_fee"] == 20.0 and home["total"] == 70.0
+	assert portal.quote(lines, SERVICES, portal.HOME, 0)["delivery_fee"] == 0.0
+	assert portal.quote(lines, SERVICES, portal.HOME, -5)["delivery_fee"] == 0.0
+	assert portal.source_for(portal.HOME) == "Pickup" and portal.source_for("Branch Drop-off") == "Counter"
+	assert portal.is_home(portal.HOME) and not portal.is_home("Branch Drop-off")
+
+
+def test_a_portal_quote_refuses_missing_or_nonsense_lines():
+	for bad in (
+		[],
+		[{"service": "unknown", "qty": 1}],
+		[{"service": "shirt", "qty": 0}],
+		[{"service": "shirt", "qty": "abc"}],
+		[{"service": "wash", "qty": 1}],
+		[{"service": "carpet", "qty": 1, "length": 3}],
+		[{"service": "shirt", "qty": 1}] * (portal.MAX_LINES + 1),
+		"not a list",
+	):
+		with pytest.raises(ValueError):
+			portal.quote(bad, SERVICES, "Branch Drop-off")
+	with pytest.raises(ValueError):
+		portal.quote([{"service": "shirt", "qty": 1}], SERVICES, "Teleport")
+	with pytest.raises(ValueError):
+		portal.quote([{"service": "shirt", "qty": 1}], {"shirt": {"pricing_method": "Per Piece", "rate": -1}}, "Branch Drop-off")
+	with pytest.raises(ValueError):
+		portal.quote([{"service": "shirt", "qty": 1}], {"shirt": {"pricing_method": "By Magic", "rate": 1}}, "Branch Drop-off")
+
+
+def test_portal_text_and_phone_are_cleaned_and_arabic_digits_work():
+	assert portal.clean_text("  <b>Stain</b>\n on\r\ncollar  ") == "Stain on collar"
+	assert portal.clean_text("x" * 200, 20) == "x" * 20
+	assert portal.clean_phone("٠١٠٠١٢٣٤٥٦٧") == "01001234567"
+	assert portal.clean_phone("+20 100 123 4567") == "+20 100 123 4567"
+	for bad in ("", "123", "phone", "1" * 16):
+		with pytest.raises(ValueError):
+			portal.clean_phone(bad)
+
+
+def test_handover_codes_are_shown_to_the_customer_only_when_they_are_needed():
+	assert portal.reveal("Branch Drop-off", "Ready") == {"pickup_code": False, "delivery_code": False}
+	assert portal.reveal(portal.HOME, "Received") == {"pickup_code": True, "delivery_code": False}
+	assert portal.reveal(portal.HOME, "In Progress") == {"pickup_code": True, "delivery_code": False}
+	assert portal.reveal(portal.HOME, "Received", picked_up=True) == {"pickup_code": False, "delivery_code": False}
+	assert portal.reveal(portal.HOME, "Ready", picked_up=True) == {"pickup_code": False, "delivery_code": True}
+	assert portal.reveal(portal.HOME, "Ready") == {"pickup_code": True, "delivery_code": True}
+	assert portal.reveal(portal.HOME, "Delivered") == {"pickup_code": False, "delivery_code": False}
+	assert portal.reveal(portal.HOME, "Cancelled") == {"pickup_code": False, "delivery_code": False}
+	assert portal.reveal(portal.HOME, "Ready", cancelled=True) == {"pickup_code": False, "delivery_code": False}
+
+
+def test_a_customer_can_cancel_only_an_unstarted_portal_order():
+	assert portal.can_cancel("Portal", False, False, ["Received", "Received"])
+	assert not portal.can_cancel("Desk", False, False, ["Received"])
+	assert not portal.can_cancel("Portal", True, False, ["Received"])
+	assert not portal.can_cancel("Portal", False, True, ["Received"])
+	assert not portal.can_cancel("Portal", False, False, ["Received", "Washing"])
+	assert not portal.can_cancel("Portal", False, False, ["Received"], picked_up=True)
+	assert not portal.can_cancel("Portal", False, False, [])

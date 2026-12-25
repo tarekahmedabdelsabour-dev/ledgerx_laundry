@@ -1,7 +1,10 @@
+import secrets
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from ledgerx_laundry.engine.handovers import new_code
 from ledgerx_laundry.engine.orders import locked_changes, order_status, package_changes
 from ledgerx_laundry.engine.packages import package_state
 from ledgerx_laundry.engine.pricing import area, line_amount, order_totals
@@ -9,7 +12,8 @@ from ledgerx_laundry.engine.stages import next_tag_number, tag_code
 from ledgerx_laundry.utils.links import LINKABLE
 from ledgerx_laundry.utils.roles import MANAGERS, has_any
 
-SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on")
+CODE_FIELDS = ("pickup_code", "delivery_code")
+SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on", "picked_up_on", "delivered_on", "channel", *CODE_FIELDS)
 
 
 class LaundryOrder(Document):
@@ -18,6 +22,7 @@ class LaundryOrder(Document):
 			self.company = frappe.db.get_single_value("Laundry Settings", "company")
 		before = self.get_doc_before_save()
 		self._protect(before)
+		self._codes(before)
 		self._guard_stages(before)
 		self._rows(before)
 		self._tags()
@@ -31,6 +36,11 @@ class LaundryOrder(Document):
 			self.ready_on = frappe.utils.now_datetime()
 		elif self.status not in ("Ready", "Delivered"):
 			self.ready_on = None
+		if self.status == "Delivered":
+			if not self.delivered_on:
+				self.delivered_on = frappe.utils.now_datetime()
+		else:
+			self.delivered_on = None
 
 	def on_trash(self):
 		"""Deleting an order gives its package pieces back; a submitted invoice must be cancelled first."""
@@ -43,6 +53,11 @@ class LaundryOrder(Document):
 		if self.flags.cancelling:
 			return
 		for f in SYSTEM_FIELDS:
+			if f in CODE_FIELDS:
+				continue  # Password fields are kept or replaced in _codes()
+			if f == "channel" and before is None:
+				self.set(f, "Portal" if self.flags.get("portal_order") else "Desk")
+				continue
 			self.set(f, before.get(f) if before else None)
 		if before is None:
 			self.events = []
@@ -52,6 +67,17 @@ class LaundryOrder(Document):
 			old = {r.name: r.tag for r in before.items}
 			for r in self.items:
 				r.tag = old.get(r.name)
+
+	def _codes(self, before):
+		"""The two handover codes belong to the system: a new order always gets fresh ones,
+		and an edit can never type a new code."""
+		if before is None:
+			for f in CODE_FIELDS:
+				self.set(f, new_code(secrets.randbelow))
+			return
+		for f in CODE_FIELDS:
+			# a dummy value keeps _save_passwords from overwriting or removing the stored code
+			self.set(f, before.get(f) or "*" * 4)
 
 	def _guard_stages(self, before):
 		"""A stage changes only through the scan action, never by editing the form or an API write."""

@@ -1,49 +1,79 @@
+A completed stop cannot be changed,لا يمكن تغيير محطة منتهية
 A package cannot be changed after it is sold,لا يمكن تعديل الباقة بعد بيعها
+A reason is required to mark a stop as failed,لازم تكتب سبب لتعذر المحطة
 A value cannot be negative,لا يمكن أن تكون القيمة سالبة
 Actions,إجراءات
 Active,ساري
 Add at least one piece,أضف قطعة واحدة على الأقل
 Added to an express order. Empty = no surcharge.,تُضاف على الطلب المستعجل. الفراغ = بدون إضافة.
+Added to website orders that ask for home pickup and delivery. Empty or 0 = no fee.,يُضاف إلى طلبات الموقع التي تختار الاستلام والتسليم من المنزل. فارغ أو 0 = بدون رسوم.
 Address,العنوان
 All pieces,كل القطع
 Amount,المبلغ
 Area (m2),المساحة (م٢)
+Ask the customer for the delivery code.,اطلب من العميل كود التسليم.
+Ask the customer for the pickup code.,اطلب من العميل كود الاستلام.
+Back,رجوع
+Back Office,المكتب
+Back to trips,رجوع للرحلات
 Billing,الفوترة
+Branch Drop-off,تسليم في الفرع
 CRM Deal,صفقة CRM
+Calculating...,جارٍ حساب السعر...
+Cancel,إلغاء
 Cancel Order,إلغاء الطلب
 Cancel the submitted invoice first,ألغِ الفاتورة المعتمدة أولاً
 Cancel this order?,إلغاء هذا الطلب؟
 Cancelled,ملغي
 Carpet,سجاد
 Category,الفئة
+Channel,القناة
 Choose a CRM deal,اختر صفقة CRM
+Choose a service,اختر خدمة
+Choose a service to see its price.,اختر الخدمة لعرض سعرها.
 Choose at least one piece,اختر قطعة واحدة على الأقل
+Choose how you will hand over the pieces,اختر طريقة تسليم القطع
 Choose the customer's package first,اختر باقة العميل أولاً
 Clothes,ملابس
 Company,الشركة
 Condition at Intake,حالة القطعة عند الاستلام
+Confirm delivery,تأكيد تسليم القطع
+Confirm handover,تأكيد التسليم
+Confirm pickup,تأكيد استلام القطع
+Confirm {0},تأكيد {0}
+Contact Phone,هاتف التواصل
 Counter,في المحل
+Create Customer for New Portal Users,إنشاء عميل تلقائياً لمستخدمي البوابة الجدد
 Create Invoice,إنشاء فاتورة
 Customer,العميل
 Customer Name,اسم العميل
 Customer Package,باقة العميل
+Customer Portal,بوابة العملاء
+Customer Portal Enabled,بوابة العملاء مفعّلة
 Customer from CRM,عميل من CRM
 Daily Reminders,التذكيرات اليومية
 Date,التاريخ
 Days Waiting,أيام الانتظار
 Delivered,تم التسليم
+Delivered On,تاريخ التسليم
 Delivered on trip {0},سُلّمت في الرحلة {0}
 Delivered pieces cannot be cancelled,لا يمكن إلغاء قطع تم تسليمها
 Delivery,توصيل
+Delivery Address,عنوان التسليم
+Delivery Code,كود التسليم
+Delivery Details,بيانات التسليم
 Delivery Fee,رسوم التوصيل
 Delivery Invoice Item,صنف فاتورة التوصيل
+Delivery code appears when the order is ready.,كود التسليم يظهر لما الطلب يبقى جاهز.
 Delivery fee,رسوم التوصيل
 Description,الوصف
+Desk,الاستقبال
 Discount,الخصم
 Document,المستند
 Document Type,نوع المستند
 Done,تم
 Done On,تاريخ التنفيذ
+Done on,تم في
 Draft,مسودة
 Driver,المندوب
 Driver Employee,موظف السائق
@@ -51,6 +81,16 @@ Drying,تجفيف
 Empty or 0 = no expiry.,الفراغ أو 0 = بدون انتهاء.
 Empty or 0 = no reminder.,الفراغ أو 0 = بدون تذكير.
 Enabled,مفعّل
+Enter a valid phone number,اكتب رقم هاتف صحيح
+Enter at least 3 characters.,اكتب 3 حروف على الأقل.
+Enter the 4-digit code from the customer.,اكتب الكود المكوّن من 4 أرقام من العميل.
+Enter the delivery address,اكتب عنوان التسليم
+Enter the handover code.,اكتب كود الاستلام أو التسليم.
+Enter the length and width,اكتب الطول والعرض
+Enter the manager override reason.,اكتب سبب تجاوز المدير.
+Enter the pickup address,اكتب عنوان الاستلام
+Enter the reason for failing this stop,اكتب سبب تعذر هذه المحطة
+Enter the weight in kilos,اكتب الوزن بالكيلو
 Expired,منتهي
 Expires On,ينتهي في
 Express,مستعجل
@@ -62,15 +102,28 @@ Failed,لم يتم
 Finishing,تشطيب
 Frappe CRM is not installed,Frappe CRM غير مثبّت
 From,من
+Fulfillment,طريقة التسليم
+Give this code to the driver when handing over the pieces.,ادّي الكود ده للسائق وقت تسليم القطع.
+Give this code to the driver when receiving the clean pieces.,ادّي الكود ده للسائق وقت استلام القطع النظيفة.
+Handed By,سلّمها
+Handover Code,كود الاستلام والتسليم
+Handover codes,أكواد الاستلام والتسليم
+Handover confirmed,تم تأكيد التسليم
+Happened At,وقت التنفيذ
 Has Problem,به مشكلة
 History,السجل
+Home Pickup & Delivery,استلام وتسليم من المنزل
+Home Pickup and Delivery Fee,رسوم الاستلام والتسليم من المنزل
+Home pickup and delivery fee: {0},رسوم الاستلام والتسليم من المنزل: {0}
 Household,مفروشات ومنزلي
+"If a reason is entered, the handover is recorded as a manager override and the code is not required.",لو كتبت سبب، هيتسجل التسليم كتجاوز من المدير ومش هيتطلب كود.
 In Progress,قيد التنفيذ
 Invoice Item,صنف الفاتورة
 Ironing,كي
 Kilos,كيلوات
 Laundry,المغسلة
 Laundry Customer Package,باقة عميل
+Laundry Handover,تسليم المغسلة
 Laundry Order,طلب مغسلة
 Laundry Order Item,قطعة في الطلب
 Laundry Order Link,ربط طلب المغسلة
@@ -91,6 +144,12 @@ Length (m),الطول (م)
 Linked Order,طلب المغسلة
 Linked Package,باقة المغسلة
 Linked Records,سجلات مرتبطة
+Loading...,جارٍ التحميل...
+Manager,مدير
+Manager Override,تجاوز المدير
+Manager override reason,سبب تجاوز المدير
+Manager override: {0},تجاوز المدير: {0}
+Mark as failed,تعذر التنفيذ
 Move,نقل
 Move Pieces,نقل القطع
 Moved,تم النقل
@@ -98,18 +157,32 @@ Moved By,نقلها
 Needed to invoice a delivery fee.,مطلوب لفوترة رسوم التوصيل.
 Needed to invoice an express surcharge.,مطلوب لفوترة إضافة الاستعجال.
 Needed to invoice the sale of a package.,مطلوب لفوترة بيع الباقة.
+No connection. Check your internet and try again.,تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.
+No delivery fee for branch drop-off.,لا توجد رسوم توصيل عند التسليم في الفرع.
+No orders yet,لسه مفيش طلبات
 No piece has the tag {0},لا توجد قطعة بالعلامة {0}
+No stops on this trip.,لا توجد محطات في هذه الرحلة.
+No trips,لا توجد رحلات
+No trips assigned right now.,لا توجد رحلات مسندة إليك حالياً.
 Note,ملاحظة
+Note: {0},ملاحظة: {0}
 Notes,ملاحظات
 Nothing to invoice: every piece is paid from a package,لا شيء للفوترة: كل القطع مدفوعة من باقة
 Only a manager can give a discount,المدير فقط يمكنه منح خصم
 Open Chat Room,فتح غرفة الدردشة
+Optional,اختياري
 Order,الطلب
+Order cancelled,تم إلغاء الطلب
+Order details,تفاصيل الطلب
+Order number: {0},رقم الطلب: {0}
+Order status,حالة الطلب
 Order {0} ({1}) has been ready for {2} days and is not collected,الطلب {0} ({1}) جاهز منذ {2} يوماً ولم يُستلم
 Order {0} ({1}) is past its promised time and is not ready,الطلب {0} ({1}) تجاوز موعده ولم يجهز
 Order {0} already has an invoice,الطلب {0} له فاتورة بالفعل
 Order {0} has no ready pieces to deliver,الطلب {0} ليس فيه قطع جاهزة للتسليم
 Order {0} is cancelled,الطلب {0} ملغي
+Order {0} was not found,الطلب {0} غير موجود
+Ordered on {0},بتاريخ {0}
 Package,الباقة
 Package Invoice Item,صنف فاتورة الباقة
 Package Name,اسم الباقة
@@ -119,36 +192,57 @@ Pending,قيد الانتظار
 Per Kilo,بالكيلو
 Per Piece,بالقطعة
 Per Square Metre,بالمتر المربع
+Phone,الهاتف
+Phone: {0},الهاتف: {0}
 Photo,صورة
+Picked Up On,تاريخ الاستلام من العميل
 Pickup,استلام من العميل
+Pickup Address,عنوان الاستلام
+Pickup Code,كود الاستلام
 Piece,القطعة
+Piece {0},القطعة {0}
 Piece {0} cannot move from {1} to {2},لا يمكن نقل القطعة {0} من {1} إلى {2}
 Piece {0} is already being processed and cannot be removed,القطعة {0} قيد المعالجة ولا يمكن حذفها
 Piece {0} is already in that stage,القطعة {0} في هذه المرحلة بالفعل
 Pieces,القطع
 Pieces Left,القطع المتبقية
 Pieces by Stage,القطع حسب المرحلة
+Pieces ready,القطع الجاهزة
 Pieces ticked 'Paid From Package' are taken from it.,القطع المعلَّمة «مدفوعة من الباقة» تُسحب منها.
+Pieces: {0} delivered of {1},القطع: {0} تم تسليمها من {1}
 Planned,مخطط
+Please log in to continue,يرجى تسجيل الدخول للمتابعة
+Portal,البوابة
+Portal Brand Name,اسم العلامة في البوابة
 Price,السعر
 "Price of one piece, one kilo or one square metre, as the method says. Type your own price.",سعر القطعة أو الكيلو أو المتر المربع حسب الطريقة. اكتب سعرك أنت.
+Price summary,ملخص السعر
 Pricing Method,طريقة التسعير
 Print Tags,طباعة العلامات
 Print this and attach it to the piece.,اطبعها وألصقها على القطعة.
 Problem,مشكلة
 Promised For,الموعد المتفق عليه
 Promised On,الموعد المتفق عليه
+Proof,الإثبات
+Proof Photo,صورة الإثبات
 Quality Check,فحص الجودة
 Quantity,الكمية
+Quantity must be more than zero,الكمية لازم تكون أكبر من صفر
 Rate,السعر
 Raven is not installed,Raven غير مثبّت
 Ready,جاهزة
 Ready Not Collected,جاهز ولم يُستلم
 Ready On,وقت الجاهزية
+Reason for failure,سبب التعذر
 Received,تم الاستلام
+Received From / Handed To,استُلم من / سُلّم إلى
 Received On,تاريخ الاستلام
+Recipient,المستلم
+Refresh trip,تحديث الرحلة
 Remind When Ready and Not Collected For Days,نبّه عندما تكون جاهزة ولم تُستلم لمدة (أيام)
 Reminders,التذكيرات
+Remove,حذف
+Result,النتيجة
 "Row {0}: move a piece with the scan action, not by editing it",السطر {0}: انقل القطعة بإجراء المسح، لا بتعديلها
 Row {0}: only a manager can change a price,السطر {0}: المدير فقط يغيّر السعر
 Row {0}: package pieces must be a whole number,السطر {0}: قطع الباقة يجب أن تكون عدداً صحيحاً
@@ -161,6 +255,7 @@ Row {0}: {1} {2} is listed twice,السطر {0}: {1} {2} مكرر
 Sales Invoice,فاتورة مبيعات
 Save the order first,احفظ الطلب أولاً
 Save the package first,احفظ الباقة أولاً
+Saving...,جارٍ الحفظ...
 Scan a Tag,مسح علامة
 Seeded,تم التجهيز المبدئي
 Select a CRM Deal,اختر صفقة CRM
@@ -168,39 +263,86 @@ Service,الخدمة
 Service Name,اسم الخدمة
 Set the company in Laundry Settings first,حدّد الشركة في إعدادات المغسلة أولاً
 Set {0} in Laundry Settings first,حدّد {0} في إعدادات المغسلة أولاً
+Shown at the top of the customer portal. Empty = LedgerX Laundry.,يظهر في أعلى بوابة العملاء. اتركه فارغاً لاستخدام LedgerX Laundry.
+Something went wrong,حدث خطأ ما
 Sorting,فرز
 Source,المصدر
+Staff Portal,بوابة الموظفين
 Stage,المرحلة
 Stage History,سجل المراحل
 "Stains, damage, missing buttons. This is the evidence if there is a dispute.",بقع، تلف، أزرار ناقصة. هذا هو الدليل لو حصل خلاف.
+Start your first order from the new order tab.,ابدأ أول طلب من تبويب «طلب جديد».
 State,الحالة
 Status,الحالة
+Stop recorded as failed,تم تسجيل تعذر المحطة
+Stop {0},المحطة {0}
 Stops,المحطات
+Submit,إرسال
+Submitting...,جارٍ إرسال الطلب...
 Subtotal,الإجمالي الفرعي
 Tag,الباركود
 Tag {0} is not in order {1},العلامة {0} ليست في الطلب {1}
 The CRM deal has no organization or contact name to create a customer from,صفقة CRM ليس فيها اسم جهة أو شخص لإنشاء عميل منه
 The ERPNext item used on the invoice for this service.,صنف ERPNext المستخدم في الفاتورة لهذه الخدمة.
+The customer portal is switched off,بوابة العملاء متوقفة حالياً
+The handover code is not correct,كود الاستلام أو التسليم غير صحيح
 The package has only {0} pieces left,المتبقي في الباقة {0} قطعة فقط
+The pieces are not ready yet.,القطع لسه مش جاهزة.
+The pieces of order {0} are not ready yet,قطع الطلب {0} ليست جاهزة بعد
 "The pieces of this row are taken from the customer's package, not billed.",قطع هذا الصف تُسحب من باقة العميل ولا تُفوتر.
+The proof photo could not be uploaded,تعذر رفع صورة الإثبات
+The proof photo is not valid,صورة الإثبات غير صالحة
+The proof photo must be an image,صورة الإثبات لازم تكون صورة
+This order can no longer be cancelled,لم يعد بالإمكان إلغاء هذا الطلب
+This order has already been delivered,تم تسليم هذا الطلب بالفعل
+This order has already been picked up,تم استلام هذا الطلب من العميل بالفعل
+This order has no handover code; a manager must confirm this handover,هذا الطلب ليس له كود استلام أو تسليم؛ لازم المدير يأكد عملية التسليم
 This order is already invoiced: its prices cannot change,هذا الطلب مفوتر: لا يمكن تغيير أسعاره
+This order is cancelled.,هذا الطلب ملغي.
+This order is closed,هذا الطلب مغلق
 This package already has an invoice,هذه الباقة لها فاتورة بالفعل
 This package belongs to another customer,هذه الباقة تخص عميلاً آخر
 This package is not active,هذه الباقة غير سارية
 This package is switched off,هذه الباقة متوقفة
+This service is not available,هذه الخدمة غير متاحة
+This stop cannot be updated,لا يمكن تحديث هذه المحطة
+This stop is already closed,هذه المحطة مغلقة بالفعل
+This stop is not part of the trip,هذه المحطة ليست ضمن الرحلة
+This trip was not found,هذه الرحلة غير موجودة
 Time Window,وقت التنفيذ
+Time window,الوقت المفضل
 To,إلى
 To Stage,إلى مرحلة
+Too many pieces in one order,عدد القطع في الطلب أكبر من المسموح
+Too many wrong codes. Try again in {0} minutes,أكواد خاطئة كثيرة. حاول مرة أخرى بعد {0} دقيقة
 Total,الإجمالي
 Totals,الإجماليات
+Track order,تتبع الطلب
+Trip,الرحلة
+Trip Stop,محطة الرحلة
+Trip {0},الرحلة {0}
 Type,النوع
+Unknown stop type,نوع محطة غير معروف
+Use the staff portal to confirm this handover,استخدم بوابة الموظفين لتأكيد عملية التسليم
 Used Up,مستنفدة
 Valid For Days,صالحة لمدة (أيام)
 Vehicle,السيارة
+Verified By,تم التحقق بواسطة
+Verified by,تم التحقق بواسطة
+View proof,عرض صورة الإثبات
+View trip,عرض الرحلة
 Washing,غسيل
+"Welcome, {0}",أهلاً، {0}
 When,متى
+Who handed over the pieces?,مين سلّم القطع؟
+Who received the pieces?,مين استلم القطع؟
+Why could this stop not be completed?,ليه المحطة دي متعذرتش؟
 Width (m),العرض (م)
+You can add up to 30 pieces in one order.,تقدر تضيف حتى 30 قطعة في الطلب الواحد.
+You can follow your order from My Orders.,تقدر تتابع طلبك من «طلباتي».
 You do not have permission for this,ليست لديك صلاحية لهذا الإجراء
+Your account is not linked to a customer yet. Please contact the branch.,حسابك غير مرتبط بعميل حتى الآن. يرجى التواصل مع الفرع.
+Your order has been placed,تم إنشاء طلبك
 a service has no invoice item,إحدى الخدمات بلا صنف فاتورة
 delivery fee cannot be negative,رسوم التوصيل لا تكون سالبة
 discount cannot be negative,الخصم لا يكون سالباً
@@ -213,11 +355,17 @@ length cannot be negative,الطول لا يكون سالباً
 length is missing,الطول غير مكتوب
 line cannot be negative,قيمة السطر لا تكون سالبة
 line is missing,قيمة السطر غير مكتوبة
+m,م
 pieces must be more than zero,عدد القطع يجب أن يكون أكبر من صفر
 quantity cannot be negative,الكمية لا تكون سالبة
 quantity is missing,الكمية غير مكتوبة
+random source is out of range,قيمة عشوائية غير صالحة
 rate cannot be negative,السعر لا يكون سالباً
 rate is missing,السعر غير مكتوب
 the package does not have enough pieces left,المتبقي في الباقة لا يكفي
 width cannot be negative,العرض لا يكون سالباً
 width is missing,العرض غير مكتوب
+{0} of {1},{0} من {1}
+{0} pending · {1} done · {2} failed,{0} معلّق · {1} تم · {2} متعذر
+{0} · {1} per unit,{0} · {1} للوحدة
+{0} — {1} · {2},{0} — {1} · {2}

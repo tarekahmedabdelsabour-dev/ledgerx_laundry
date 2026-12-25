@@ -1,0 +1,175 @@
+{
+ "actions": [],
+ "creation": "2026-12-25 22:33:53.757817",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "order",
+  "trip",
+  "trip_stop",
+  "customer",
+  "customer_name",
+  "column_break_1",
+  "kind",
+  "result",
+  "happened_at",
+  "handed_by",
+  "received_by",
+  "verified_by",
+  "proof_section",
+  "proof_photo",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "order",
+   "fieldtype": "Link",
+   "label": "Order",
+   "options": "Laundry Order",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "label": "Trip",
+   "options": "Laundry Trip",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trip_stop",
+   "fieldtype": "Data",
+   "label": "Trip Stop",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "label": "Type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Pickup\nDelivery"
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Result",
+   "reqd": 1,
+   "default": "Done",
+   "in_list_view": 1,
+   "options": "Done\nFailed"
+  },
+  {
+   "fieldname": "happened_at",
+   "fieldtype": "Datetime",
+   "label": "Happened At",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "handed_by",
+   "fieldtype": "Link",
+   "label": "Handed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "received_by",
+   "fieldtype": "Data",
+   "label": "Received From / Handed To"
+  },
+  {
+   "fieldname": "verified_by",
+   "fieldtype": "Select",
+   "label": "Verified By",
+   "options": "Handover Code\nManager Override\nBack Office"
+  },
+  {
+   "fieldname": "proof_section",
+   "fieldtype": "Section Break",
+   "label": "Proof",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "proof_photo",
+   "fieldtype": "Attach Image",
+   "label": "Proof Photo"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-25 22:33:53.757817",
+ "modified_by": "Administrator",
+ "module": "Laundry",
+ "name": "Laundry Handover",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Admin"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Manager"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Laundry Cashier"
+  },
+  {
+   "read": 1,
+   "role": "Laundry Operator"
+  },
+  {
+   "read": 1,
+   "role": "Laundry Driver"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:LH-{YYYY}-{#####}",
+ "title_field": "order",
+ "search_fields": "order,trip,kind,result,customer_name",
+ "icon": "fa fa-handshake-o",
+ "track_changes": 1,
+ "allow_import": 1,
+ "show_title_field_in_link": 1,
+ "allow_copy": 0
+}

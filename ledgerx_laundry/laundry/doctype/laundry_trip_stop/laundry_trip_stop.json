@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-20 07:07:47.130454",
+ "creation": "2026-12-25 22:33:53.757817",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -10,6 +10,9 @@
   "window",
   "status",
   "done_on",
+  "recipient_name",
+  "verified_by",
+  "proof_photo",
   "note"
  ],
  "fields": [
@@ -55,13 +58,31 @@
    "read_only": 1
   },
   {
-   "fieldname": "note",
+   "fieldname": "recipient_name",
    "fieldtype": "Data",
+   "label": "Received From / Handed To",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "verified_by",
+   "fieldtype": "Select",
+   "label": "Verified By",
+   "read_only": 1,
+   "options": "Handover Code\nManager Override\nBack Office"
+  },
+  {
+   "fieldname": "proof_photo",
+   "fieldtype": "Attach Image",
+   "label": "Proof Photo"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
    "label": "Note"
   }
  ],
  "links": [],
- "modified": "2026-12-20 07:07:47.130454",
+ "modified": "2026-12-25 22:33:53.757817",
  "modified_by": "Administrator",
  "module": "Laundry",
  "name": "Laundry Trip Stop",
