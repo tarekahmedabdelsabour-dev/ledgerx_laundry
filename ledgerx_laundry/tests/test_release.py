@@ -467,3 +467,16 @@ def test_the_order_and_handover_permission_functions_behave(monkeypatch):
 		assert perms.handover_query() == "" and perms.handover_has_permission(types.SimpleNamespace(trip="LT-9")) is True
 	finally:
 		sys.modules.pop("ledgerx_laundry.permissions", None)
+
+
+def test_mobile_workflow_builds_both_apps_and_links_match_readme():
+	root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	wf = open(os.path.join(root, ".github", "workflows", "android.yml"), encoding="utf-8").read()
+	flavors = json.load(open(os.path.join(root, "mobile", "flavors.json"), encoding="utf-8"))
+	readme = open(os.path.join(root, "mobile", "README.md"), encoding="utf-8").read()
+	assert "flavor: [customer, driver]" in wf and "contents: write" in wf
+	for uses in re.findall(r"uses: ([\w./-]+@[\w.]+)", wf):
+		assert re.search(r"@v\d", uses), uses  # pinned to a major version
+	assert flavors["customer"]["path"] == "/laundry" and flavors["driver"]["path"] == "/laundry-staff"
+	for f in flavors.values():
+		assert f["apkName"] in readme

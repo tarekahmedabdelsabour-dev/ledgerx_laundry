@@ -1,0 +1,16 @@
+{
+  "customer": {
+    "appId": "com.ledgerx.laundry.customer",
+    "appName": "مغسلة ليدجر إكس",
+    "path": "/laundry",
+    "apkName": "LedgerX-Laundry-Customer.apk",
+    "icon": "customer"
+  },
+  "driver": {
+    "appId": "com.ledgerx.laundry.driver",
+    "appName": "مندوب المغسلة",
+    "path": "/laundry-staff",
+    "apkName": "LedgerX-Laundry-Driver.apk",
+    "icon": "driver"
+  }
+}
