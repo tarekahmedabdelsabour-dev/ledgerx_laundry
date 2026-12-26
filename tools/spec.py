@@ -144,6 +144,10 @@ DOCTYPES.append(dict(
 		F("delivered_on", "Datetime", "Delivered On", read_only=1, no_copy=1),
 		F("pickup_code", "Password", "Pickup Code", read_only=1, hidden=1, no_copy=1),
 		F("delivery_code", "Password", "Delivery Code", read_only=1, hidden=1, no_copy=1),
+		F("pickup_failures", "Int", "Pickup Failures", read_only=1, hidden=1, no_copy=1),
+		F("pickup_locked_until", "Float", "Pickup Locked Until", read_only=1, hidden=1, no_copy=1, precision="0"),
+		F("delivery_failures", "Int", "Delivery Failures", read_only=1, hidden=1, no_copy=1),
+		F("delivery_locked_until", "Float", "Delivery Locked Until", read_only=1, hidden=1, no_copy=1, precision="0"),
 		S("Pieces", name="pieces_section"),
 		F("items", "Table", "Pieces", options="Laundry Order Item", reqd=1),
 		S("Totals", name="totals_section"),
@@ -162,6 +166,7 @@ DOCTYPES.append(dict(
 		S("Linked Records", name="links_section", collapsible=1),
 		F("links", "Table", "Linked Records", options="Laundry Order Link"),
 		F("notes", "Small Text", "Notes"),
+		F("customer_note", "Small Text", "Customer Note", read_only=1, no_copy=1, description="Written by the customer when ordering from the portal. Your own notes go in Notes, which the customer never sees."),
 		F("cancelled", "Check", "Cancelled", read_only=1, no_copy=1, hidden=1),
 	],
 ))

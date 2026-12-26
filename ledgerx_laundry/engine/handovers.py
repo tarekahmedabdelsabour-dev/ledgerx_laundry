@@ -9,6 +9,8 @@ import hmac
 CODE_LENGTH = 4
 MAX_ATTEMPTS = 5
 LOCK_SECONDS = 15 * 60
+LONG_LOCK_AFTER = 15  # wrong codes in total on one order before the lock becomes a long one
+LONG_LOCK_SECONDS = 24 * 60 * 60
 
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
@@ -24,7 +26,7 @@ def new_code(randbelow):
 def normalize_code(value):
 	"""Keep digits only and accept Arabic-Indic digits typed on an Arabic keyboard."""
 	text = str(value or "").translate(_ARABIC_DIGITS)
-	return "".join(ch for ch in text if ch.isdigit())
+	return "".join(ch for ch in text if ch in "0123456789")  # str.isdigit() also accepts other scripts and superscripts
 
 
 def code_matches(supplied, expected):
@@ -77,15 +79,21 @@ def throttled_for(state, now):
 
 
 def record_failure(state, now):
-	"""Count a wrong code and lock for LOCK_SECONDS after MAX_ATTEMPTS."""
+	"""Count a wrong code. The count is cumulative, so waiting a lock out never gives a clean slate:
+	every MAX_ATTEMPTS wrong codes lock for LOCK_SECONDS, and from LONG_LOCK_AFTER on the lock lasts a day
+	(a manager can still confirm with a reason)."""
 	try:
 		until = float((state or {}).get("until") or 0)
 		fails = int((state or {}).get("fails") or 0)
 	except (TypeError, ValueError):
 		until, fails = 0, 0
-	if until > now:  # already locked: keep the lock
+	if until > now:  # already locked: the attempt is refused and not counted
 		return {"fails": fails, "until": until}
-	if until:  # an old lock expired: start a fresh window
-		fails = 0
 	fails += 1
-	return {"fails": fails, "until": now + LOCK_SECONDS if fails >= MAX_ATTEMPTS else 0}
+	if fails >= LONG_LOCK_AFTER:
+		lock = LONG_LOCK_SECONDS
+	elif fails % MAX_ATTEMPTS == 0:
+		lock = LOCK_SECONDS
+	else:
+		lock = 0
+	return {"fails": fails, "until": now + lock if lock else 0}

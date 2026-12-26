@@ -203,3 +203,19 @@ AR.update({
 	"Shown at the top of the customer portal. Empty = LedgerX Laundry.": "يظهر في أعلى بوابة العملاء. اتركه فارغاً لاستخدام LedgerX Laundry.",
 	"random source is out of range": "قيمة عشوائية غير صالحة",
 })
+
+AR.update({
+	"The quantity is too large": "الكمية كبيرة جداً",
+	"Pieces are counted in whole numbers": "القطع تُحسب بأعداد صحيحة",
+	"The weight is too large": "الوزن كبير جداً",
+	"The size is too large": "المقاس كبير جداً",
+	"The amount is too small to price": "القيمة صغيرة جداً ولا يمكن تسعيرها",
+	"Enter the reason for the override": "اكتب سبب التجاوز",
+	"Wrong {0} code for order {1} entered by {2}": "كود {0} خاطئ للطلب {1} أدخله {2}",
+	"Pickup Failures": "محاولات استلام خاطئة",
+	"Pickup Locked Until": "قفل الاستلام حتى",
+	"Delivery Failures": "محاولات تسليم خاطئة",
+	"Delivery Locked Until": "قفل التسليم حتى",
+	"Customer Note": "ملاحظة العميل",
+	"Written by the customer when ordering from the portal. Your own notes go in Notes, which the customer never sees.": "يكتبها العميل عند الطلب من البوابة. ملاحظاتك أنت تكتبها في الملاحظات، والعميل لا يراها أبداً.",
+})

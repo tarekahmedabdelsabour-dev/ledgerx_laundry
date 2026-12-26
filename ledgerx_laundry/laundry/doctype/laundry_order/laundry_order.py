@@ -13,7 +13,8 @@ from ledgerx_laundry.utils.links import LINKABLE
 from ledgerx_laundry.utils.roles import MANAGERS, has_any
 
 CODE_FIELDS = ("pickup_code", "delivery_code")
-SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on", "picked_up_on", "delivered_on", "channel", *CODE_FIELDS)
+LOCK_FIELDS = ("pickup_failures", "pickup_locked_until", "delivery_failures", "delivery_locked_until")
+SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on", "picked_up_on", "delivered_on", "channel", *LOCK_FIELDS, *CODE_FIELDS)
 
 
 class LaundryOrder(Document):

@@ -18,6 +18,12 @@ from ledgerx_laundry.engine import portal as rules
 from ledgerx_laundry.utils.roles import MANAGERS, has_any
 
 CODE_FIELD = {"Pickup": "pickup_code", "Delivery": "delivery_code"}
+# wrong-code counter and lock, kept on the order (it is the order's code being guessed) in the database,
+# so a cache flush or a re-planned stop never gives the guesser a clean slate
+LOCK_FIELDS = {
+	"Pickup": ("pickup_failures", "pickup_locked_until"),
+	"Delivery": ("delivery_failures", "delivery_locked_until"),
+}
 
 BLOCK_MESSAGES = {
 	"already_closed": "This stop is already closed",
@@ -135,6 +141,26 @@ def _contact_customers(user):
 	]
 
 
+def _linked_customers(user):
+	"""Every Customer this website user is linked to, disabled ones included."""
+	names = []
+	parents = frappe.get_all(
+		"Portal User", filters={"user": user, "parenttype": "Customer"}, pluck="parent", limit=20,
+	)
+	names.extend(n for n in parents if frappe.db.exists("Customer", n))
+	contact = frappe.db.get_value("Contact", {"user": user}, "name") or frappe.db.get_value(
+		"Contact Email", {"email_id": user, "parenttype": "Contact"}, "parent",
+	)
+	if contact:
+		links = frappe.get_all(
+			"Dynamic Link",
+			filters={"parenttype": "Contact", "parent": contact, "link_doctype": "Customer"},
+			pluck="link_name", limit=20,
+		)
+		names.extend(n for n in links if frappe.db.exists("Customer", n))
+	return names
+
+
 def _customer_names(user):
 	"""Every active customer this website user is linked to, portal user table first."""
 	seen = []
@@ -185,24 +211,29 @@ def _ensure_customer(user):
 	# only self-service website accounts are created automatically; desk users stay out
 	if frappe.db.get_value("User", user, "user_type") != "Website User":
 		return None
+	if _linked_customers(user):
+		return None  # the account already has a Customer that is switched off: never hand out a fresh clean one
 	with frappe.db.advisory_lock("ledgerx_laundry_portal_customer", timeout=10):
 		customer = _customer_for(user)
 		if customer:
 			return customer
+		if _linked_customers(user):
+			return None
 		row = {
 			"doctype": "Customer",
 			"customer_name": _unique_customer_name(_display_name(user)),
 			"customer_type": "Individual",
 			"portal_users": [{"user": user}],
 		}
-		group = _first_leaf("Customer Group")
+		group = frappe.db.get_single_value("Selling Settings", "customer_group") or _first_leaf("Customer Group")
 		if group:
 			row["customer_group"] = group
-		territory = _first_leaf("Territory")
+		territory = frappe.db.get_single_value("Selling Settings", "territory") or _first_leaf("Territory")
 		if territory:
 			row["territory"] = territory
 		doc = frappe.get_doc(row)
 		doc.insert(ignore_permissions=True)
+		frappe.db.commit()  # while the lock is held, so a parallel request sees this customer instead of creating a second one
 		return doc.name
 
 
@@ -344,7 +375,7 @@ def portal_create_order(fulfillment=None, contact_phone=None, lines=None, pickup
 		"pickup_address": pickup or None,
 		"delivery_address": delivery or None,
 		"delivery_fee": q["delivery_fee"],
-		"notes": rules.clean_text(note, 500) or None,
+		"customer_note": rules.clean_text(note, 500) or None,
 		"items": [
 			{
 				"service": r["service"],
@@ -426,10 +457,8 @@ def _own_order(order, customers):
 	"""The order name if it exists and belongs to one of these customers, otherwise a clear error."""
 	order = str(order or "").strip()
 	owner = frappe.db.get_value("Laundry Order", order, "customer") if order else None
-	if not owner:
-		frappe.throw(_("Order {0} was not found").format(order))
-	if owner not in customers:
-		frappe.throw(_("You do not have permission for this"), frappe.PermissionError)
+	if not owner or owner not in customers:
+		frappe.throw(_("Order {0} was not found").format(order))  # the same answer, so order numbers cannot be probed
 	return order
 
 
@@ -484,7 +513,7 @@ def _order_detail(doc, reveal=False):
 		"contact_phone": doc.contact_phone,
 		"pickup_address": doc.pickup_address,
 		"delivery_address": doc.delivery_address,
-		"notes": doc.notes,
+		"customer_note": doc.customer_note,
 		"items": [
 			{
 				"tag": r.tag,
@@ -528,6 +557,14 @@ def _staff():
 	if user != "Administrator" and not (has_any(MANAGERS) or "Laundry Driver" in roles):
 		frappe.throw(_("You do not have permission for this"), frappe.PermissionError)
 	return user, bool(has_any(MANAGERS))
+
+
+def _own_trip(trip, user, is_manager):
+	"""A driver works only their own trips, even when they also hold a role that may read every trip."""
+	if is_manager:
+		return
+	if frappe.db.get_value("Laundry Trip", trip, "driver") != user:
+		frappe.throw(_("You do not have permission for this"), frappe.PermissionError)
 
 
 def _block(blocker, order):
@@ -688,15 +725,25 @@ def staff_trip(trip=None):
 	if not trip or not frappe.db.exists("Laundry Trip", trip):
 		frappe.throw(_("This trip was not found"))
 	frappe.has_permission("Laundry Trip", "read", trip, throw=True)
+	_own_trip(trip, user, is_manager)
 	return _trip_payload(trip, user, is_manager)
 
 
-def _proof_photo(value, user):
+def _proof_photo(value, user, trip):
+	"""The proof photo must be an image the driver uploaded privately for this trip."""
 	url = rules.clean_text(value, 500)
 	if not url:
 		return None
-	file_name = frappe.db.get_value("File", {"file_url": url}, "name")
-	if not file_name or not frappe.has_permission("File", "read", file_name, user=user):
+	if not url.startswith("/private/files/"):
+		frappe.throw(_("The proof photo is not valid"))
+	file = frappe.db.get_value(
+		"File", {"file_url": url}, ["name", "attached_to_doctype", "attached_to_name"], as_dict=True,
+	)
+	if not file or not frappe.has_permission("File", "read", file.name, user=user):
+		frappe.throw(_("The proof photo is not valid"))
+	if (file.attached_to_doctype or file.attached_to_name) and (
+		file.attached_to_doctype != "Laundry Trip" or file.attached_to_name != trip
+	):
 		frappe.throw(_("The proof photo is not valid"))
 	if os.path.splitext(url.split("?")[0])[1].lower() not in (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic"):
 		frappe.throw(_("The proof photo must be an image"))
@@ -711,13 +758,15 @@ def staff_complete_stop(trip=None, stop=None, code=None, recipient_name=None, pr
 	if not trip or not frappe.db.exists("Laundry Trip", trip):
 		frappe.throw(_("This trip was not found"))
 	frappe.has_permission("Laundry Trip", "write", trip, throw=True)
+	_own_trip(trip, user, is_manager)
 	doc = frappe.get_doc("Laundry Trip", trip, for_update=True)
 	row = next((r for r in doc.stops if r.name == stop), None)
 	if not row:
 		frappe.throw(_("This stop is not part of the trip"))
 	order_row = frappe.db.get_value(
 		"Laundry Order", row.order,
-		["name", "status", "cancelled", "picked_up_on", "fulfillment"],
+		["name", "status", "cancelled", "picked_up_on", "fulfillment",
+		 "pickup_failures", "pickup_locked_until", "delivery_failures", "delivery_locked_until"],
 		as_dict=True, for_update=True,
 	)
 	if not order_row:
@@ -731,6 +780,8 @@ def staff_complete_stop(trip=None, stop=None, code=None, recipient_name=None, pr
 	reason = rules.clean_text(override_reason, 300)
 	note_text = rules.clean_text(note, 300)
 	recipient = rules.clean_text(recipient_name, 140)
+	if is_manager and reason and len(reason) < 3:
+		frappe.throw(_("Enter the reason for the override"))
 	if is_manager and reason:
 		verified = "Manager Override"
 		override_note = _("Manager override: {0}").format(reason)
@@ -739,8 +790,8 @@ def staff_complete_stop(trip=None, stop=None, code=None, recipient_name=None, pr
 		verified = "Handover Code"
 		if row.kind not in CODE_FIELD:
 			_block("unknown_kind", order_row.name)
-		key = f"ledgerx_laundry:handover:{doc.name}:{row.name}"
-		state = frappe.cache().get_value(key) or {}
+		fails_field, until_field = LOCK_FIELDS[row.kind]
+		state = {"fails": order_row.get(fails_field), "until": order_row.get(until_field)}
 		wait = handovers.throttled_for(state, time.time())
 		if wait:
 			frappe.throw(_("Too many wrong codes. Try again in {0} minutes").format(max(1, (wait + 59) // 60)))
@@ -750,10 +801,18 @@ def staff_complete_stop(trip=None, stop=None, code=None, recipient_name=None, pr
 			frappe.throw(_("This order has no handover code; a manager must confirm this handover"))
 		if not handovers.code_matches(code, expected):
 			state = handovers.record_failure(state, time.time())
-			frappe.cache().set_value(key, state, expires_in_sec=handovers.LOCK_SECONDS + 60)
+			frappe.db.set_value(
+				"Laundry Order", order_row.name, {fails_field: state["fails"], until_field: state["until"]},
+				update_modified=False,
+			)
+			doc.add_comment("Comment", _("Wrong {0} code for order {1} entered by {2}").format(
+				_(row.kind), order_row.name, user))  # who and when, never the code that was typed
+			frappe.db.commit()  # the failed request is rolled back; the counter and the audit line must not be
 			frappe.throw(_("The handover code is not correct"))
-		frappe.cache().delete_value(key)
-	photo = _proof_photo(proof_photo, user)
+		frappe.db.set_value(
+			"Laundry Order", order_row.name, {fails_field: 0, until_field: 0}, update_modified=False,
+		)
+	photo = _proof_photo(proof_photo, user, trip)
 	if recipient:
 		row.recipient_name = recipient
 	if note_text:
@@ -774,6 +833,7 @@ def staff_fail_stop(trip=None, stop=None, reason=None, proof_photo=None):
 	if not trip or not frappe.db.exists("Laundry Trip", trip):
 		frappe.throw(_("This trip was not found"))
 	frappe.has_permission("Laundry Trip", "write", trip, throw=True)
+	_own_trip(trip, user, is_manager)
 	reason = rules.clean_text(reason, 300)
 	if len(reason) < 3:
 		frappe.throw(_("Enter the reason for failing this stop"))
@@ -790,7 +850,7 @@ def staff_fail_stop(trip=None, stop=None, reason=None, proof_photo=None):
 	blocker = handovers.fail_blocker(row.kind, row.status, picked_up=bool(order_row.picked_up_on))
 	if blocker:
 		_block(blocker, order_row.name)
-	photo = _proof_photo(proof_photo, user)
+	photo = _proof_photo(proof_photo, user, trip)
 	row.status = "Failed"
 	row.done_on = now_datetime()
 	row.note = reason

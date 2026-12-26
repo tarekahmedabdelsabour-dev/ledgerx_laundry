@@ -109,7 +109,7 @@ def test_a_saved_row_keeps_its_own_price_and_flow():
 def test_system_fields_cannot_be_written_from_a_form_or_the_api():
 	src = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
 	assert 'CODE_FIELDS = ("pickup_code", "delivery_code")' in src
-	assert 'SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on", "picked_up_on", "delivered_on", "channel", *CODE_FIELDS)' in src
+	assert 'SYSTEM_FIELDS = ("cancelled", "sales_invoice", "package_pieces_used", "ready_on", "picked_up_on", "delivered_on", "channel", *LOCK_FIELDS, *CODE_FIELDS)' in src
 	assert "r.tag = old.get(r.name)" in src and "flags.cancelling" in src
 	assert "flags.cancelling = True" in _src("api.py")
 
@@ -266,7 +266,7 @@ def test_staff_portal_checks_the_driver_role_and_the_trip_and_never_sends_codes_
 			assert leak not in body, (name, leak)
 	complete = _norm(_fn("staff_complete_stop", PORTAL))
 	assert "handovers.code_matches(" in complete and "handovers.stop_blocker(" in complete
-	assert "for_update=True" in complete and "frappe.cache()" in complete
+	assert "for_update=True" in complete and "frappe.cache()" not in complete  # the lock lives in the database
 	assert "'Manager Override'" in complete and "'Handover Code'" in complete
 	assert "flags.handover_verification" in complete
 	fail = _norm(_fn("staff_fail_stop", PORTAL))
@@ -343,3 +343,127 @@ def test_the_portal_fee_and_brand_come_from_laundry_settings():
 	assert fields["portal_delivery_fee"]["fieldtype"] == "Currency" and fields["portal_brand_name"]["fieldtype"] == "Data"
 	assert "_brand(settings)" in _src(PORTAL) and "settings.portal_delivery_fee" in _src(PORTAL)
 	assert "advisory_lock" in _src(PORTAL) and 'user_type") != "Website User"' in _src(PORTAL)
+
+
+# ---- review round: permissions, privacy and the handover lock
+def _json(*p):
+	with open(os.path.join(PKG, *p), encoding="utf-8") as fh:
+		return json.load(fh)
+
+
+def test_a_driver_sees_only_the_orders_and_handovers_of_their_own_trips():
+	hooks = _src("hooks.py")
+	for dt in ("Laundry Order", "Laundry Handover"):
+		assert hooks.count(f'"{dt}"') >= 2, dt  # a query condition and a document check
+	perms = _src("permissions.py")
+	for fn in ("order_query", "order_has_permission", "handover_query", "handover_has_permission"):
+		assert f"def {fn}(" in perms, fn
+	assert "Laundry Trip Stop" in _norm(_fn("order_query", "permissions.py"))
+	assert "driver" in _norm(_fn("order_has_permission", "permissions.py"))
+	assert "driver" in _norm(_fn("handover_query", "permissions.py"))
+
+
+def test_customer_creation_commits_inside_the_lock_and_never_replaces_a_disabled_customer():
+	body = _norm(_fn("_ensure_customer", PORTAL))
+	assert "frappe.db.commit()" in body, "the second request must see the first one's customer"
+	assert body.index("frappe.db.commit()") > body.index("doc.insert(")
+	assert "_linked_customers(user)" in body, "a blocked customer must not get a fresh clean record"
+	assert "def _linked_customers(" in _src(PORTAL)
+	assert "Selling Settings" in _norm(_fn("_ensure_customer", PORTAL))  # defaults, not whatever group sorts first
+
+
+def test_a_missing_order_and_someone_elses_order_look_the_same():
+	body = _norm(_fn("_own_order", PORTAL))
+	assert body.count("frappe.throw(") == 1 and "PermissionError" not in body
+
+
+def test_staff_internal_notes_never_reach_the_customer():
+	detail = _norm(_fn("_order_detail", PORTAL))
+	assert "doc.notes" not in detail and "doc.customer_note" in detail
+	create = _norm(_fn("portal_create_order", PORTAL))
+	assert "'customer_note'" in create or "customer_note=" in create
+	fields = {f["fieldname"]: f for f in _json("laundry", "doctype", "laundry_order", "laundry_order.json")["fields"]}
+	assert fields["customer_note"]["fieldtype"] == "Small Text"
+
+
+def test_a_driver_can_only_act_on_their_own_trip_even_with_a_second_role():
+	for name in ("staff_trip", "staff_complete_stop", "staff_fail_stop"):
+		assert "_own_trip(" in _norm(_fn(name, PORTAL)), name
+	body = _norm(_fn("_own_trip", PORTAL))
+	assert "is_manager" in body and "driver" in body and "PermissionError" in body
+
+
+def test_the_wrong_code_counter_is_stored_on_the_order_and_survives_the_failed_request():
+	complete = _norm(_fn("staff_complete_stop", PORTAL))
+	assert "handovers.record_failure(" in complete and "frappe.db.set_value('Laundry Order'" in complete
+	assert complete.index("frappe.db.commit()") < complete.index("The handover code is not correct")
+	assert "add_comment(" in complete, "every wrong code leaves an audit line (never the code itself)"
+	fields = {f["fieldname"]: f for f in _json("laundry", "doctype", "laundry_order", "laundry_order.json")["fields"]}
+	for name in ("pickup_failures", "pickup_locked_until", "delivery_failures", "delivery_locked_until"):
+		assert fields[name].get("hidden") == 1 and fields[name].get("read_only") == 1, name
+	order_py = _src("laundry", "doctype", "laundry_order", "laundry_order.py")
+	assert "pickup_failures" in order_py and "delivery_locked_until" in order_py  # owned by the system
+
+
+def test_the_proof_photo_must_be_a_private_file_attached_to_this_trip():
+	body = _norm(_fn("_proof_photo", PORTAL))
+	assert "/private/files/" in body and "attached_to_name" in body and "attached_to_doctype" in body
+	for caller in ("staff_complete_stop", "staff_fail_stop"):
+		assert "_proof_photo(proof_photo, user, " in _norm(_fn(caller, PORTAL)), caller
+
+
+def test_a_manager_override_needs_a_real_reason_and_closed_stop_evidence_is_frozen():
+	assert "len(reason) < 3" in _norm(_fn("staff_complete_stop", PORTAL))
+	trip = _src("laundry", "doctype", "laundry_trip", "laundry_trip.py")
+	assert "recipient_name" in trip.split("A completed stop cannot be changed")[0] or trip.count("A completed stop cannot be changed") >= 2
+
+
+def test_the_order_and_handover_permission_functions_behave(monkeypatch):
+	import importlib
+	import sys
+	import types
+
+	state = {"roles": ["Laundry Driver"], "stops": {("LO-1", "driver@x.com")}, "trip_driver": {"LT-1": "driver@x.com"}}
+
+	class _Db:
+		@staticmethod
+		def escape(v):
+			return "'" + str(v).replace("'", "''") + "'"
+
+		@staticmethod
+		def sql(query, params=()):
+			return [(1,)] if (params[0], params[1]) in state["stops"] else []
+
+		@staticmethod
+		def get_value(doctype, name, field):
+			return state["trip_driver"].get(name)
+
+	fake = types.ModuleType("frappe")
+	fake.session = types.SimpleNamespace(user="driver@x.com")
+	fake.get_roles = lambda user=None: state["roles"]
+	fake.db = _Db
+	roles = types.ModuleType("ledgerx_laundry.utils.roles")
+	roles.MANAGERS = ("Laundry Admin", "Laundry Manager", "System Manager")
+	roles.has_any = lambda r: False
+	monkeypatch.setitem(sys.modules, "frappe", fake)
+	monkeypatch.setitem(sys.modules, "ledgerx_laundry.utils.roles", roles)
+	sys.modules.pop("ledgerx_laundry.permissions", None)
+	perms = importlib.import_module("ledgerx_laundry.permissions")
+	try:
+		order = types.SimpleNamespace(name="LO-1")
+		other = types.SimpleNamespace(name="LO-2")
+		assert perms.order_has_permission(order) is True  # on this driver's trip
+		assert perms.order_has_permission(other) is False  # somebody else's order
+		assert perms.order_has_permission(types.SimpleNamespace(name=None)) is False
+		assert "tabLaundry Trip Stop" in perms.order_query() and "'driver@x.com'" in perms.order_query()
+		assert perms.handover_has_permission(types.SimpleNamespace(trip="LT-1")) is True
+		assert perms.handover_has_permission(types.SimpleNamespace(trip="LT-9")) is False
+		assert perms.handover_has_permission(types.SimpleNamespace(trip=None)) is False
+		# a quote in the user name cannot break out of the SQL string
+		assert "driver@x.com'' or 1=1" in perms.order_query("driver@x.com' or 1=1")
+		state["roles"] = ["Laundry Driver", "Laundry Cashier"]
+		assert perms.order_query() == "" and perms.order_has_permission(other) is True
+		state["roles"] = ["Laundry Manager"]
+		assert perms.handover_query() == "" and perms.handover_has_permission(types.SimpleNamespace(trip="LT-9")) is True
+	finally:
+		sys.modules.pop("ledgerx_laundry.permissions", None)

@@ -277,7 +277,9 @@ def test_wrong_codes_lock_the_handover_after_five_tries():
 	locked = handovers.record_failure(state, now + 5)
 	assert locked == state and handovers.throttled_for(state, now + 10) > 0
 	# after the lock expires the count starts again
-	assert handovers.record_failure(state, now + handovers.LOCK_SECONDS + 1) == {"fails": 1, "until": 0}
+	# the count is cumulative: an expired lock does not give the guesser a clean slate
+	after = handovers.record_failure(state, now + handovers.LOCK_SECONDS + 1)
+	assert after["fails"] == handovers.MAX_ATTEMPTS + 1 and after["until"] == 0
 	assert handovers.throttled_for({}, now) == 0
 	assert handovers.throttled_for({"until": "junk", "fails": "junk"}, now) == 0
 
@@ -367,3 +369,53 @@ def test_a_customer_can_cancel_only_an_unstarted_portal_order():
 	assert not portal.can_cancel("Portal", False, False, ["Received", "Washing"])
 	assert not portal.can_cancel("Portal", False, False, ["Received"], picked_up=True)
 	assert not portal.can_cancel("Portal", False, False, [])
+
+
+# ---- review round: handover code rules
+def test_a_digit_from_another_script_is_not_a_crash_and_never_a_match():
+	assert handovers.normalize_code("\u0967\u0968\u0969\u096a") == ""  # Devanagari 1234
+	assert handovers.normalize_code("\u00b9\u00b2\u00b3") == ""  # superscripts
+	assert handovers.code_matches("\u0967\u0968\u0969\u096a", "1234") is False
+	assert handovers.code_matches("\u0661\u0662\u0663\u0664", "1234") is True  # Arabic-Indic still works
+
+
+def test_wrong_codes_escalate_to_a_day_long_lock_and_are_never_forgotten_by_waiting():
+	state, now = {}, 1000.0
+	locks = 0
+	for i in range(handovers.LONG_LOCK_AFTER):
+		state = handovers.record_failure(state, now)
+		if state["until"] > now:
+			locks += 1
+			now = state["until"] + 1  # wait the lock out, then keep guessing
+	assert state["fails"] == handovers.LONG_LOCK_AFTER
+	assert state["until"] - (now - 1) == 0 or handovers.throttled_for(state, now - 1) >= handovers.LONG_LOCK_SECONDS - 5
+	assert handovers.LONG_LOCK_SECONDS >= 12 * 3600 and locks >= 3
+
+
+# ---- review round: portal pricing bounds
+PRICE_BOUNDS_SERVICES = {
+	"Shirt": {"pricing_method": "Per Piece", "rate": 10, "category": "Clothes"},
+	"Wash": {"pricing_method": "Per Kilo", "rate": 5, "category": "Clothes"},
+	"Rug": {"pricing_method": "Per Square Metre", "rate": 20, "category": "Carpet"},
+}
+
+
+def _bad_line(line):
+	try:
+		portal.normalize_line(line, PRICE_BOUNDS_SERVICES)
+	except ValueError:
+		return True
+	return False
+
+
+def test_portal_lines_reject_free_fractional_and_absurd_quantities():
+	assert _bad_line({"service": "Shirt", "qty": 0.0001})  # would price at 0.00
+	assert _bad_line({"service": "Shirt", "qty": 2.5})  # pieces are counted whole
+	assert _bad_line({"service": "Shirt", "qty": 1e300})
+	assert _bad_line({"service": "Shirt", "qty": 10001})
+	assert _bad_line({"service": "Wash", "qty": 1, "kilos": 0.00001})  # rounds to 0.00
+	assert _bad_line({"service": "Wash", "qty": 1, "kilos": 1e9})
+	assert _bad_line({"service": "Rug", "qty": 1, "length": 1e6, "width": 1e6})
+	assert not _bad_line({"service": "Shirt", "qty": 3})
+	assert not _bad_line({"service": "Wash", "qty": 1, "kilos": 4.5})
+	assert not _bad_line({"service": "Rug", "qty": 1, "length": 3, "width": 2})

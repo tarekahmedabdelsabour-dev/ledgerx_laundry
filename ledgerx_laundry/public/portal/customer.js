@@ -482,7 +482,7 @@ function renderOrderDetail(order) {
 		h("div", { class: "lp-summary-total lp-grand-total" }, h("span", { text: __("Total") }), h("span", { text: money(order.total) })),
 	);
 	box.append(totals);
-	if (order.notes) box.append(h("p", { class: "lp-note", text: __("Notes") + ": " + order.notes }));
+	if (order.customer_note) box.append(h("p", { class: "lp-note", text: __("Notes") + ": " + order.customer_note }));
 	if (order.can_cancel) {
 		const cancel = h("button", { type: "button", class: "lp-btn lp-btn-danger", text: __("Cancel Order") });
 		cancel.addEventListener("click", () => cancelOrder(order.order));

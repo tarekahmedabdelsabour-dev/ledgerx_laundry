@@ -47,6 +47,7 @@ Create Customer for New Portal Users,إنشاء عميل تلقائياً لمس
 Create Invoice,إنشاء فاتورة
 Customer,العميل
 Customer Name,اسم العميل
+Customer Note,ملاحظة العميل
 Customer Package,باقة العميل
 Customer Portal,بوابة العملاء
 Customer Portal Enabled,بوابة العملاء مفعّلة
@@ -62,8 +63,10 @@ Delivery,توصيل
 Delivery Address,عنوان التسليم
 Delivery Code,كود التسليم
 Delivery Details,بيانات التسليم
+Delivery Failures,محاولات تسليم خاطئة
 Delivery Fee,رسوم التوصيل
 Delivery Invoice Item,صنف فاتورة التوصيل
+Delivery Locked Until,قفل التسليم حتى
 Delivery code appears when the order is ready.,كود التسليم يظهر لما الطلب يبقى جاهز.
 Delivery fee,رسوم التوصيل
 Description,الوصف
@@ -90,6 +93,7 @@ Enter the length and width,اكتب الطول والعرض
 Enter the manager override reason.,اكتب سبب تجاوز المدير.
 Enter the pickup address,اكتب عنوان الاستلام
 Enter the reason for failing this stop,اكتب سبب تعذر هذه المحطة
+Enter the reason for the override,اكتب سبب التجاوز
 Enter the weight in kilos,اكتب الوزن بالكيلو
 Expired,منتهي
 Expires On,ينتهي في
@@ -199,6 +203,8 @@ Picked Up On,تاريخ الاستلام من العميل
 Pickup,استلام من العميل
 Pickup Address,عنوان الاستلام
 Pickup Code,كود الاستلام
+Pickup Failures,محاولات استلام خاطئة
+Pickup Locked Until,قفل الاستلام حتى
 Piece,القطعة
 Piece {0},القطعة {0}
 Piece {0} cannot move from {1} to {2},لا يمكن نقل القطعة {0} من {1} إلى {2}
@@ -206,6 +212,7 @@ Piece {0} is already being processed and cannot be removed,القطعة {0} قي
 Piece {0} is already in that stage,القطعة {0} في هذه المرحلة بالفعل
 Pieces,القطع
 Pieces Left,القطع المتبقية
+Pieces are counted in whole numbers,القطع تُحسب بأعداد صحيحة
 Pieces by Stage,القطع حسب المرحلة
 Pieces ready,القطع الجاهزة
 Pieces ticked 'Paid From Package' are taken from it.,القطع المعلَّمة «مدفوعة من الباقة» تُسحب منها.
@@ -284,6 +291,7 @@ Tag,الباركود
 Tag {0} is not in order {1},العلامة {0} ليست في الطلب {1}
 The CRM deal has no organization or contact name to create a customer from,صفقة CRM ليس فيها اسم جهة أو شخص لإنشاء عميل منه
 The ERPNext item used on the invoice for this service.,صنف ERPNext المستخدم في الفاتورة لهذه الخدمة.
+The amount is too small to price,القيمة صغيرة جداً ولا يمكن تسعيرها
 The customer portal is switched off,بوابة العملاء متوقفة حالياً
 The handover code is not correct,كود الاستلام أو التسليم غير صحيح
 The package has only {0} pieces left,المتبقي في الباقة {0} قطعة فقط
@@ -293,6 +301,9 @@ The pieces of order {0} are not ready yet,قطع الطلب {0} ليست جاه�
 The proof photo could not be uploaded,تعذر رفع صورة الإثبات
 The proof photo is not valid,صورة الإثبات غير صالحة
 The proof photo must be an image,صورة الإثبات لازم تكون صورة
+The quantity is too large,الكمية كبيرة جداً
+The size is too large,المقاس كبير جداً
+The weight is too large,الوزن كبير جداً
 This order can no longer be cancelled,لم يعد بالإمكان إلغاء هذا الطلب
 This order has already been delivered,تم تسليم هذا الطلب بالفعل
 This order has already been picked up,تم استلام هذا الطلب من العميل بالفعل
@@ -338,6 +349,8 @@ Who handed over the pieces?,مين سلّم القطع؟
 Who received the pieces?,مين استلم القطع؟
 Why could this stop not be completed?,ليه المحطة دي متعذرتش؟
 Width (m),العرض (م)
+"Written by the customer when ordering from the portal. Your own notes go in Notes, which the customer never sees.",يكتبها العميل عند الطلب من البوابة. ملاحظاتك أنت تكتبها في الملاحظات، والعميل لا يراها أبداً.
+Wrong {0} code for order {1} entered by {2},كود {0} خاطئ للطلب {1} أدخله {2}
 You can add up to 30 pieces in one order.,تقدر تضيف حتى 30 قطعة في الطلب الواحد.
 You can follow your order from My Orders.,تقدر تتابع طلبك من «طلباتي».
 You do not have permission for this,ليست لديك صلاحية لهذا الإجراء

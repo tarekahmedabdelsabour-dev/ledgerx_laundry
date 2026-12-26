@@ -10,6 +10,9 @@ from .pricing import area as carpet_area, line_amount
 FULFILLMENTS = ("Branch Drop-off", "Home Pickup & Delivery")
 HOME = "Home Pickup & Delivery"
 MAX_LINES = 30
+MAX_QTY = 10000
+MAX_KILOS = 1000
+MAX_SIDE_METRES = 100
 METHODS = ("Per Piece", "Per Kilo", "Per Square Metre")
 
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
@@ -68,15 +71,25 @@ def normalize_line(line, services):
 		raise ValueError("This service is not available")
 	method = service["pricing_method"]
 	qty = _positive(line.get("qty", 1), "Quantity must be more than zero")
+	if qty > MAX_QTY:
+		raise ValueError("The quantity is too large")
+	if method == "Per Piece" and qty != int(qty):
+		raise ValueError("Pieces are counted in whole numbers")
 	kilos = length = width = None
 	area = 0.0
 	if method == "Per Kilo":
 		kilos = _positive(line.get("kilos"), "Enter the weight in kilos")
+		if kilos > MAX_KILOS:
+			raise ValueError("The weight is too large")
 	elif method == "Per Square Metre":
 		length = _positive(line.get("length"), "Enter the length and width")
 		width = _positive(line.get("width"), "Enter the length and width")
+		if length > MAX_SIDE_METRES or width > MAX_SIDE_METRES:
+			raise ValueError("The size is too large")
 		area = carpet_area(length, width)
 	amount = line_amount(method, qty=qty, rate=rate, kilos=kilos, length=length, width=width)
+	if rate > 0 and amount <= 0:
+		raise ValueError("The amount is too small to price")  # a line must never round down to free
 	return {
 		"service": name,
 		"description": clean_text(line.get("description"), 140) or None,

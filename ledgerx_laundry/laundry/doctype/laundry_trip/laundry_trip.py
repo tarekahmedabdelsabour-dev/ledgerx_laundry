@@ -11,6 +11,7 @@ class LaundryTrip(Document):
 	def validate(self):
 		before = self.get_doc_before_save()
 		was = {r.name: r.status for r in (before.stops if before else [])}
+		rows_before = {r.name: r for r in (before.stops if before else [])}
 		verified = self.flags.get("handover_verification") or {}
 		for r in self.stops:
 			old = was.get(r.name)
@@ -21,6 +22,12 @@ class LaundryTrip(Document):
 				r.verified_by = None
 			if old in ("Done", "Failed") and r.status != old:
 				frappe.throw(_("A completed stop cannot be changed"))
+			if old in ("Done", "Failed"):
+				prev = rows_before[r.name]
+				for field in ("order", "kind", "recipient_name", "note", "proof_photo"):
+					if (r.get(field) or "") != (prev.get(field) or ""):
+						# the evidence of a finished handover cannot be rewritten afterwards (the Handover record keeps its own copy)
+						frappe.throw(_("A completed stop cannot be changed"))
 			if r.status == "Failed" and old != "Failed" and not (r.note or "").strip():
 				frappe.throw(_("A reason is required to mark a stop as failed"))
 			if r.status == "Done" and old != "Done":
