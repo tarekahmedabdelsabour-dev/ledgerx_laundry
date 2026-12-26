@@ -1,9 +1,8 @@
 name: Build Android apps
 
 # Run by hand: Actions tab -> "Build Android apps" -> Run workflow.
-# Publishes two APKs on a GitHub Release with fixed file names, so these links never change:
-#   .../releases/latest/download/LedgerX-Laundry-Customer.apk
-#   .../releases/latest/download/LedgerX-Laundry-Driver.apk
+# Publishes one APK per app on a GitHub Release with fixed file names, so these links never change:
+#   .../releases/latest/download/<apk name from mobile/flavors.json>
 on:
   workflow_dispatch:
     inputs:
@@ -21,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: [customer, driver]
+        flavor: [customer, driver, employee, salesman, fleet]
     defaults:
       run:
         working-directory: mobile
@@ -98,8 +97,11 @@ jobs:
           make_latest: true
           files: apks/*.apk
           body: |
-            Customer app: LedgerX-Laundry-Customer.apk
-            Driver app: LedgerX-Laundry-Driver.apk
+            Laundry customer: LedgerX-Laundry-Customer.apk
+            Laundry driver: LedgerX-Laundry-Driver.apk
+            Employee portal: LedgerX-Employee.apk
+            Salesman: LedgerX-Salesman.apk
+            Fleet driver: LedgerX-Fleet-Driver.apk
             Server: ${{ inputs.server_url || 'typed by the user on first launch' }}
             Install: open the file on an Android phone and allow "install unknown apps" for the browser.
             If the file was signed with a temporary key, uninstall the old version before installing a new one.

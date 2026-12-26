@@ -5,11 +5,17 @@ import { buildAppConfig, buildConfig, parseServer, patchGradle, patchManifest } 
 
 const flavors = JSON.parse(readFileSync(new URL("../flavors.json", import.meta.url), "utf8"));
 
-test("both apps have their own id, page and apk name", () => {
+test("every app has its own id, page, apk name and icon folder", () => {
 	assert.equal(flavors.customer.path, "/laundry");
 	assert.equal(flavors.driver.path, "/laundry-staff");
-	assert.notEqual(flavors.customer.appId, flavors.driver.appId);
-	assert.notEqual(flavors.customer.apkName, flavors.driver.apkName);
+	assert.deepEqual(Object.keys(flavors).sort(), ["customer", "driver", "employee", "fleet", "salesman"]);
+	assert.equal(flavors.employee.path, "/my-hr");
+	assert.equal(flavors.salesman.path, "/salesman");
+	assert.equal(flavors.fleet.path, "/driver");
+	for (const field of ["appId", "apkName", "icon", "path"]) {
+		const values = Object.values(flavors).map((f) => f[field]);
+		assert.equal(new Set(values).size, values.length, `${field} must be unique`);
+	}
 	for (const f of Object.values(flavors)) assert.match(f.appId, /^[a-z]+(\.[a-z]+)+$/);
 });
 
@@ -56,4 +62,16 @@ test("the version is patched, and a changed template is an error not a silent no
 	const gradle = 'defaultConfig {\n    versionCode 1\n    versionName "1.0"\n}';
 	assert.equal(patchGradle(gradle, { versionCode: 42, versionName: "0.1.42" }), 'defaultConfig {\n    versionCode 42\n    versionName "0.1.42"\n}');
 	assert.throws(() => patchGradle("defaultConfig {}", { versionCode: 1, versionName: "1" }));
+});
+
+test("only the apps that need the position get the location permissions, and only once", () => {
+	assert.ok(flavors.employee.location && flavors.salesman.location && flavors.fleet.location);
+	assert.ok(!flavors.customer.location);
+	const without = patchManifest(MANIFEST, { cleartext: true });
+	assert.doesNotMatch(without, /ACCESS_FINE_LOCATION/);
+	const once = patchManifest(MANIFEST, { cleartext: true, location: true });
+	const twice = patchManifest(once, { cleartext: true, location: true });
+	for (const name of ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "location.gps"]) {
+		assert.equal((twice.match(new RegExp(name, "g")) || []).length, 1, name);
+	}
 });

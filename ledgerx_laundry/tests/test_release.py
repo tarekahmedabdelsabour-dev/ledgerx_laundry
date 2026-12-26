@@ -474,9 +474,13 @@ def test_mobile_workflow_builds_both_apps_and_links_match_readme():
 	wf = open(os.path.join(root, ".github", "workflows", "android.yml"), encoding="utf-8").read()
 	flavors = json.load(open(os.path.join(root, "mobile", "flavors.json"), encoding="utf-8"))
 	readme = open(os.path.join(root, "mobile", "README.md"), encoding="utf-8").read()
-	assert "flavor: [customer, driver]" in wf and "contents: write" in wf
+	matrix = re.search(r"flavor: \[([^\]]+)\]", wf).group(1).replace(" ", "").split(",")
+	assert sorted(matrix) == sorted(flavors), "every app in flavors.json must be built, and nothing else"
+	assert "contents: write" in wf
 	for uses in re.findall(r"uses: ([\w./-]+@[\w.]+)", wf):
 		assert re.search(r"@v\d", uses), uses  # pinned to a major version
-	assert flavors["customer"]["path"] == "/laundry" and flavors["driver"]["path"] == "/laundry-staff"
+	paths = {k: v["path"] for k, v in flavors.items()}
+	assert paths == {"customer": "/laundry", "driver": "/laundry-staff", "employee": "/my-hr", "salesman": "/salesman", "fleet": "/driver"}
+	assert len({f["apkName"] for f in flavors.values()}) == len(flavors)
 	for f in flavors.values():
 		assert f["apkName"] in readme

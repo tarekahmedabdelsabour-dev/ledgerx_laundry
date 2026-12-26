@@ -1,4 +1,4 @@
-// node scripts/patch-android.mjs <customer|driver>   (after `npx cap add android`; env: SERVER_URL, VERSION_CODE, VERSION_NAME)
+// node scripts/patch-android.mjs <flavor key from flavors.json>   (after `npx cap add android`; env: SERVER_URL, VERSION_CODE, VERSION_NAME)
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +17,7 @@ const app = join(root, "android", "app");
 
 const manifestPath = join(app, "src", "main", "AndroidManifest.xml");
 const cleartext = buildConfig(flavor, server).server.cleartext;
-writeFileSync(manifestPath, patchManifest(readFileSync(manifestPath, "utf8"), { cleartext }));
+writeFileSync(manifestPath, patchManifest(readFileSync(manifestPath, "utf8"), { cleartext, location: Boolean(flavor.location) }));
 
 const gradlePath = join(app, "build.gradle");
 writeFileSync(gradlePath, patchGradle(readFileSync(gradlePath, "utf8"), {

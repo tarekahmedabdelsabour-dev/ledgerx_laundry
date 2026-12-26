@@ -12,5 +12,29 @@
     "path": "/laundry-staff",
     "apkName": "LedgerX-Laundry-Driver.apk",
     "icon": "driver"
+  },
+  "employee": {
+    "appId": "com.ledgerx.employee",
+    "appName": "بوابة الموظف",
+    "path": "/my-hr",
+    "apkName": "LedgerX-Employee.apk",
+    "icon": "employee",
+    "location": true
+  },
+  "salesman": {
+    "appId": "com.ledgerx.salesman",
+    "appName": "مندوب المبيعات",
+    "path": "/salesman",
+    "apkName": "LedgerX-Salesman.apk",
+    "icon": "salesman",
+    "location": true
+  },
+  "fleet": {
+    "appId": "com.ledgerx.fleet.driver",
+    "appName": "سائق ليدجر إكس",
+    "path": "/driver",
+    "apkName": "LedgerX-Fleet-Driver.apk",
+    "icon": "fleet",
+    "location": true
   }
 }

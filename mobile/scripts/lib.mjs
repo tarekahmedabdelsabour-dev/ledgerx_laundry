@@ -41,7 +41,7 @@ export function buildAppConfig(key, flavor, server) {
 	})};\n`;
 }
 
-export function patchManifest(xml, { cleartext }) {
+export function patchManifest(xml, { cleartext, location = false }) {
 	let out = xml;
 	const add = (tag) => {
 		if (!out.includes(tag.match(/android:name="([^"]+)"/)[1])) out = out.replace("</manifest>", `    ${tag}\n</manifest>`);
@@ -49,6 +49,11 @@ export function patchManifest(xml, { cleartext }) {
 	add('<uses-permission android:name="android.permission.CAMERA" />');
 	add('<uses-feature android:name="android.hardware.camera" android:required="false" />');
 	add('<uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />');
+	if (location) {
+		add('<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />');
+		add('<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />');
+		add('<uses-feature android:name="android.hardware.location.gps" android:required="false" />');
+	}
 	out = out.replace(/\s+android:usesCleartextTraffic="[^"]*"/, "");
 	out = out.replace("<application", `<application android:usesCleartextTraffic="${cleartext ? "true" : "false"}"`);
 	return out;

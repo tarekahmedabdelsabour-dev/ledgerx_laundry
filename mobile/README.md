@@ -1,13 +1,16 @@
-# تطبيقات المغسلة للموبايل (أندرويد)
+# تطبيقات ليدجر إكس للموبايل (أندرويد)
 
-تطبيقان من نفس الكود، كل واحد بيفتح بوابته من الخادم:
+خمس تطبيقات من نفس الكود، كل واحد بيفتح بوابته من الخادم، وله أيقونة على شاشة الموبايل:
 
 | التطبيق | يفتح | الملف |
 |---|---|---|
-| العميل | `/laundry` | `LedgerX-Laundry-Customer.apk` |
-| المندوب | `/laundry-staff` | `LedgerX-Laundry-Driver.apk` |
+| عميل المغسلة | `/laundry` | `LedgerX-Laundry-Customer.apk` |
+| مندوب المغسلة | `/laundry-staff` | `LedgerX-Laundry-Driver.apk` |
+| بوابة الموظف | `/my-hr` | `LedgerX-Employee.apk` |
+| مندوب المبيعات | `/salesman` | `LedgerX-Salesman.apk` |
+| سائق ليدجر إكس (النقل) | `/driver` | `LedgerX-Fleet-Driver.apk` |
 
-التطبيق غلاف بسيط: شاشة بتسأل عن عنوان الخادم مرة واحدة وتفتكره، وبعدها بتفتح البوابة. كل البيانات والدخول بيتم على الخادم نفسه.
+التطبيق غلاف بسيط: شاشة بتسأل عن عنوان الخادم مرة واحدة وتفتكره، وبعدها بتفتح البوابة. كل البيانات والدخول بيتم على الخادم نفسه. التطبيقات التلاتة الأخيرة بتطلب إذن الموقع (GPS) لما الصفحة تحتاجه.
 
 ## البناء (على GitHub، مفيش حاجة تتركّب على جهازك)
 1. افتح المستودع على GitHub ← تبويب **Actions** ← **Build Android apps** ← **Run workflow**.
@@ -15,8 +18,11 @@
 3. استنى حوالي 10 دقايق. هيظهر **Release** جديد فيه الملفين.
 
 ## التثبيت من الرابط
-- العميل: `https://github.com/tarekahmedabdelsabour-dev/ledgerx_laundry/releases/latest/download/LedgerX-Laundry-Customer.apk`
-- المندوب: `https://github.com/tarekahmedabdelsabour-dev/ledgerx_laundry/releases/latest/download/LedgerX-Laundry-Driver.apk`
+- عميل المغسلة: `https://github.com/tarekahmedabdelsabour-dev/ledgerx_laundry/releases/latest/download/LedgerX-Laundry-Customer.apk`
+- مندوب المغسلة: `https://github.com/tarekahmedabdelsabour-dev/ledgerx_laundry/releases/latest/download/LedgerX-Laundry-Driver.apk`
+- الموظف: `https://github.com/tarekahmedabdelsabour-dev/ledgerx_laundry/releases/latest/download/LedgerX-Employee.apk`
+- مندوب المبيعات: `https://github.com/tarekahmedabdelsabour-dev/ledgerx_laundry/releases/latest/download/LedgerX-Salesman.apk`
+- سائق النقل: `https://github.com/tarekahmedabdelsabour-dev/ledgerx_laundry/releases/latest/download/LedgerX-Fleet-Driver.apk`
 
 على الموبايل: افتح الرابط، نزّل الملف، وافتحه. أول مرة أندرويد بيطلب تسمح للمتصفح بـ "تثبيت تطبيقات من مصادر غير معروفة".
 
@@ -30,5 +36,4 @@
 
 ## الحدود
 - **iPhone:** مفيش APK لآيفون. الحل تثبيت الصفحة من سفاري (إضافة للشاشة الرئيسية) أو App Store بعد الدومين.
-- **لم يُجرَّب على موبايل فعلي.** اللي اتجرّب: منطق الاتصال في كروم، وإعداد المشروع على قالب Capacitor الحقيقي. بناء Gradle والتوقيع والتثبيت لسه أول مرة في GitHub Actions.
-- لم يُتأكد بعد من الكاميرا ورفع الصور وتسجيل الدخول داخل التطبيق.
+- جُرّب بناء تطبيق المغسلة وتثبيته وفتح شاشة الاتصال على موبايل فعلي. **لم يُجرَّب بعد:** تسجيل الدخول داخل التطبيق، والكاميرا ورفع الصور، وإذن الموقع (GPS) في التطبيقات التلاتة الجديدة، وبناؤها.
