@@ -1,3 +1,5 @@
+(function () {
+"use strict";
 const { call, h, fmt, uploadProof, showFlash, clearFlash, setBusy, formatDate, openModal, closeModal, field } = window.Portal;
 
 const state = {
@@ -352,3 +354,4 @@ document.addEventListener("DOMContentLoaded", () => {
 	bindStatic();
 	boot();
 });
+})();

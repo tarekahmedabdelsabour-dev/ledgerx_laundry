@@ -98,7 +98,7 @@ def test_package_pieces_are_taken_under_a_row_lock_and_never_below_zero():
 
 
 def test_version_bumped():
-	assert 'version__ = "0.4.1"' in _src("__init__.py")
+	assert 'version__ = "0.4.2"' in _src("__init__.py")
 
 
 def test_a_saved_row_keeps_its_own_price_and_flow():

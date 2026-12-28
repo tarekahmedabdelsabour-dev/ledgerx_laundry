@@ -1,3 +1,5 @@
+(function () {
+"use strict";
 const { call, h, fmt } = window.Portal;
 
 const state = {
@@ -494,3 +496,4 @@ document.addEventListener("DOMContentLoaded", () => {
 	bindStatic();
 	boot();
 });
+})();
