@@ -36,3 +36,8 @@ has_permission = {
 	"Laundry Handover": "ledgerx_laundry.permissions.handover_has_permission",
 }
 ledgerx_scan_handlers = ["ledgerx_laundry.scan.handle"]
+
+override_doctype_dashboards = {
+	"Customer": "ledgerx_laundry.overrides.customer",
+	"Sales Invoice": "ledgerx_laundry.overrides.sales_invoice",
+}
